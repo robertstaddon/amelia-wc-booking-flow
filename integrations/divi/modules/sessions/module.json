@@ -1,0 +1,165 @@
+{
+  "name": "awbf/sessions",
+  "title": "Booking Flow — Choose Session",
+  "titles": "Booking Flow — Choose Session",
+  "category": "module",
+  "moduleClassName": "awbf_divi5_sessions",
+  "moduleOrderClassName": "awbf_divi5_sessions",
+  "attributes": {
+    "module": {
+      "type": "object",
+      "selector": "{{selector}}",
+      "default": {
+        "meta": {
+          "adminLabel": {
+            "desktop": {
+              "value": "Booking Flow — Choose Session"
+            }
+          }
+        }
+      },
+      "settings": {
+        "meta": { "adminLabel": {} },
+        "decoration": {
+          "background": {},
+          "sizing": {},
+          "spacing": {},
+          "border": {},
+          "boxShadow": {},
+          "disabledOn": {},
+          "position": {},
+          "zIndex": {}
+        }
+      }
+    },
+    "heading": {
+      "type": "object",
+      "default": { "innerContent": { "desktop": { "value": "Choose your session" } } },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 10,
+            "render": true,
+            "attrName": "heading.innerContent",
+            "label": "Heading",
+            "component": { "name": "divi/text", "type": "field" }
+          }
+        }
+      }
+    },
+    "intro_eyebrow": {
+      "type": "object",
+      "default": { "innerContent": { "desktop": { "value": "BECAUSE IT IS YOUR FIRST VISIT" } } },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 15,
+            "render": true,
+            "attrName": "intro_eyebrow.innerContent",
+            "label": "Intro Offers Eyebrow",
+            "component": { "name": "divi/text", "type": "field" }
+          }
+        }
+      }
+    },
+    "intro_heading": {
+      "type": "object",
+      "default": { "innerContent": { "desktop": { "value": "Your intro offers" } } },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 20,
+            "render": true,
+            "attrName": "intro_heading.innerContent",
+            "label": "Intro Offers Heading",
+            "component": { "name": "divi/text", "type": "field" }
+          }
+        }
+      }
+    },
+    "catalog_heading": {
+      "type": "object",
+      "default": { "innerContent": { "desktop": { "value": "Or choose any session" } } },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 25,
+            "render": true,
+            "attrName": "catalog_heading.innerContent",
+            "label": "Catalog Heading",
+            "component": { "name": "divi/text", "type": "field" }
+          }
+        }
+      }
+    },
+    "show_intros": {
+      "type": "object",
+      "default": { "innerContent": { "desktop": { "value": "default" } } },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 30,
+            "render": true,
+            "attrName": "show_intros.innerContent",
+            "label": "Intro Offers Row",
+            "component": {
+              "name": "divi/select",
+              "type": "field",
+              "props": {
+                "options": [
+                  { "value": "default", "label": "Use Plugin Settings" },
+                  { "value": "off", "label": "Hide on This Page" }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "review_quote": {
+      "type": "object",
+      "default": { "innerContent": { "desktop": { "value": "" } } },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 35,
+            "render": true,
+            "attrName": "review_quote.innerContent",
+            "label": "Review Quote Override",
+            "description": "Leave blank to use plugin settings.",
+            "component": { "name": "divi/text", "type": "field" }
+          }
+        }
+      }
+    },
+    "review_author": {
+      "type": "object",
+      "default": { "innerContent": { "desktop": { "value": "" } } },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 40,
+            "render": true,
+            "attrName": "review_author.innerContent",
+            "label": "Review Author Override",
+            "component": { "name": "divi/text", "type": "field" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "name": "awbf/time",
+  "title": "Booking Flow — Pick a Time",
+  "titles": "Booking Flow — Pick a Time",
+  "category": "module",
+  "moduleClassName": "awbf_divi5_time",
+  "moduleOrderClassName": "awbf_divi5_time",
+  "attributes": {
+    "module": {
+      "type": "object",
+      "selector": "{{selector}}",
+      "default": {
+        "meta": {
+          "adminLabel": {
+            "desktop": {
+              "value": "Booking Flow — Pick a Time"
+            }
+          }
+        }
+      },
+      "settings": {
+        "meta": { "adminLabel": {} },
+        "decoration": {
+          "background": {},
+          "sizing": {},
+          "spacing": {},
+          "border": {},
+          "boxShadow": {},
+          "disabledOn": {},
+          "position": {},
+          "zIndex": {}
+        }
+      }
+    },
+    "heading": {
+      "type": "object",
+      "default": { "innerContent": { "desktop": { "value": "Pick a time." } } },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 10,
+            "render": true,
+            "attrName": "heading.innerContent",
+            "label": "Heading",
+            "component": { "name": "divi/text", "type": "field" }
+          }
+        }
+      }
+    },
+    "review_quote": {
+      "type": "object",
+      "default": { "innerContent": { "desktop": { "value": "" } } },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 20,
+            "render": true,
+            "attrName": "review_quote.innerContent",
+            "label": "Review Quote Override",
+            "description": "Leave blank to use plugin settings.",
+            "component": { "name": "divi/text", "type": "field" }
+          }
+        }
+      }
+    },
+    "review_author": {
+      "type": "object",
+      "default": { "innerContent": { "desktop": { "value": "" } } },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 25,
+            "render": true,
+            "attrName": "review_author.innerContent",
+            "label": "Review Author Override",
+            "component": { "name": "divi/text", "type": "field" }
+          }
+        }
+      }
+    }
+  }
+}

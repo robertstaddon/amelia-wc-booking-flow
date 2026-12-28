@@ -1,0 +1,940 @@
+/* ==========================================================================
+   Amelia WooCommerce Booking Flow — Theme-Agnostic + Divi 5 Global Styles
+   Inherits Divi 5 global tokens when present with warm, clean fallbacks.
+   ========================================================================== */
+
+:root {
+	--awbf-accent: var(--gcid-primary-color, #680c0c);
+	--awbf-accent-hover: #520909;
+	--awbf-surface: #ffffff;
+	--awbf-bg-soft: #f6f4ef;
+	--awbf-border: #e5e0d8;
+	--awbf-border-strong: #c9c1b4;
+	--awbf-text: #1f1b18;
+	--awbf-text-muted: #665e57;
+	--awbf-font-heading: var(--gcid-heading-font, 'Unna', Georgia, serif);
+	--awbf-font-body: var(--gcid-body-font, 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+	--awbf-radius: 6px;
+	--awbf-shadow: 0 2px 12px rgba(25, 20, 16, 0.06);
+}
+
+.awbf-app {
+	font-family: var(--awbf-font-body);
+	color: var(--awbf-text);
+	line-height: 1.5;
+	box-sizing: border-box;
+}
+
+.awbf-app *,
+.awbf-app *::before,
+.awbf-app *::after {
+	box-sizing: border-box;
+}
+
+.awbf-app [hidden] {
+	display: none !important;
+}
+
+.awbf-heading {
+	font-family: var(--awbf-font-heading);
+	font-size: clamp(1.75rem, 3vw, 2.5rem);
+	font-weight: 400;
+	line-height: 1.15;
+	color: var(--awbf-text);
+	margin: 0 0 0.5rem;
+}
+
+.awbf-subheading {
+	font-size: 0.95rem;
+	color: var(--awbf-text-muted);
+	margin: 0 0 1.5rem;
+}
+
+.awbf-eyebrow {
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+	color: var(--awbf-accent);
+	margin: 0 0 0.25rem;
+}
+
+.awbf-section-title {
+	font-family: var(--awbf-font-heading);
+	font-size: 1.35rem;
+	font-weight: 400;
+	margin: 0 0 1rem;
+	color: var(--awbf-text);
+}
+
+.awbf-loading {
+	padding: 2rem;
+	text-align: center;
+	color: var(--awbf-text-muted);
+}
+
+/* Notices & Alerts */
+.awbf-notice {
+	padding: 0.85rem 1rem;
+	border-radius: var(--awbf-radius);
+	font-size: 0.9rem;
+	margin-bottom: 1.25rem;
+	border: 1px solid var(--awbf-border-strong);
+	background: #fdfbf7;
+}
+
+.awbf-notice--staff {
+	border-left: 4px solid var(--awbf-accent);
+	background: #fbf3f3;
+}
+
+.awbf-notice--info {
+	border-left: 4px solid #2b5f7a;
+	background: #f3f8fb;
+}
+
+.awbf-notice a {
+	color: var(--awbf-accent);
+	font-weight: 600;
+}
+
+.awbf-error {
+	padding: 0.7rem 0.9rem;
+	border-radius: var(--awbf-radius);
+	background: #fef2f2;
+	border: 1px solid #fecaca;
+	color: #991b1b;
+	font-size: 0.88rem;
+	margin: 0.75rem 0;
+}
+
+/* Forms & Buttons */
+.awbf-field {
+	margin-bottom: 1rem;
+}
+
+.awbf-label {
+	display: block;
+	font-size: 0.85rem;
+	font-weight: 600;
+	margin-bottom: 0.35rem;
+	color: var(--awbf-text);
+}
+
+.awbf-input {
+	width: 100%;
+	padding: 0.72rem 0.85rem;
+	border: 1px solid var(--awbf-border-strong);
+	border-radius: var(--awbf-radius);
+	background: var(--awbf-surface);
+	color: var(--awbf-text);
+	font-family: inherit;
+	font-size: 0.98rem;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.awbf-input:focus {
+	outline: none;
+	border-color: var(--awbf-accent);
+	box-shadow: 0 0 0 3px rgba(104, 12, 12, 0.12);
+}
+
+.awbf-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+	padding: 0.82rem 1.4rem;
+	border-radius: var(--awbf-radius);
+	font-family: inherit;
+	font-size: 0.95rem;
+	font-weight: 600;
+	line-height: 1.2;
+	cursor: pointer;
+	border: 1px solid transparent;
+	text-decoration: none;
+	transition: background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.awbf-btn--primary {
+	background: var(--awbf-accent);
+	color: #ffffff;
+}
+
+.awbf-btn--primary:hover,
+.awbf-btn--primary:focus {
+	background: var(--awbf-accent-hover);
+	color: #ffffff;
+}
+
+.awbf-btn--secondary {
+	background: var(--awbf-surface);
+	color: var(--awbf-text);
+	border-color: var(--awbf-border-strong);
+}
+
+.awbf-btn--secondary:hover {
+	border-color: var(--awbf-text);
+}
+
+.awbf-btn--full {
+	width: 100%;
+}
+
+.awbf-btn:disabled,
+.awbf-btn[aria-disabled="true"] {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+.awbf-text-link {
+	background: none;
+	border: none;
+	padding: 0;
+	color: var(--awbf-text-muted);
+	font: inherit;
+	font-size: 0.88rem;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.awbf-text-link:hover {
+	color: var(--awbf-accent);
+}
+
+.awbf-text-link--subtle {
+	font-size: 0.84rem;
+}
+
+.awbf-link-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.25rem;
+	margin-top: 1rem;
+	align-items: center;
+}
+
+.awbf-alt-auth {
+	margin-top: 0.75rem;
+	padding-top: 0.75rem;
+	border-top: 1px solid var(--awbf-border);
+}
+
+.awbf-footnote {
+	font-size: 0.8rem;
+	color: var(--awbf-text-muted);
+	margin: 0.9rem 0 0;
+}
+
+/* ==========================================================================
+   Step 1: Start / Login & Offer Summary Header
+   ========================================================================== */
+.awbf-start {
+	max-width: 520px;
+}
+
+.awbf-start__summary {
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+	padding: 0.75rem 0.9rem;
+	margin-bottom: 1.25rem;
+	background: var(--awbf-surface);
+	border: 1px solid var(--awbf-border);
+	border-radius: var(--awbf-radius);
+}
+
+.awbf-start__summary-img {
+	width: 56px;
+	height: 56px;
+	border-radius: 4px;
+	object-fit: cover;
+	flex-shrink: 0;
+}
+
+.awbf-start__summary-meta {
+	flex: 1;
+	min-width: 0;
+}
+
+.awbf-start__summary-name {
+	font-size: 0.78rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--awbf-accent);
+}
+
+.awbf-start__summary-sub {
+	font-size: 0.85rem;
+	color: var(--awbf-text-muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.awbf-start__summary-price {
+	text-align: right;
+	flex-shrink: 0;
+	font-family: var(--awbf-font-heading);
+	font-size: 1.45rem;
+	color: var(--awbf-text);
+}
+
+.awbf-price-compare {
+	font-family: var(--awbf-font-body);
+	font-size: 0.85rem;
+	color: var(--awbf-text-muted);
+	text-decoration: line-through;
+	margin-right: 0.35rem;
+}
+
+/* 6-Box OTP Input */
+.awbf-otp-boxes {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(40px, 54px));
+	gap: 0.5rem;
+	margin-bottom: 1.15rem;
+}
+
+.awbf-otp-box {
+	height: 54px;
+	text-align: center;
+	font-size: 1.35rem;
+	font-weight: 600;
+	border: 1px solid var(--awbf-border-strong);
+	border-radius: var(--awbf-radius);
+	background: var(--awbf-surface);
+	color: var(--awbf-text);
+}
+
+.awbf-otp-box:focus {
+	outline: none;
+	border-color: var(--awbf-accent);
+	box-shadow: 0 0 0 3px rgba(104, 12, 12, 0.14);
+}
+
+/* ==========================================================================
+   Two-Column Layout (Step 2 Choose Session & Step 3 Pick a Time)
+   ========================================================================== */
+.awbf-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 330px;
+	gap: 2.25rem;
+	align-items: start;
+}
+
+.awbf-main {
+	min-width: 0;
+}
+
+.awbf-sidebar {
+	position: sticky;
+	top: 2rem;
+}
+
+.awbf-summary-card {
+	background: var(--awbf-surface);
+	border: 1px solid var(--awbf-border);
+	border-radius: var(--awbf-radius);
+	overflow: hidden;
+	box-shadow: var(--awbf-shadow);
+}
+
+.awbf-summary-card__img {
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	object-fit: cover;
+	display: block;
+}
+
+.awbf-summary-card__body {
+	padding: 1.25rem;
+}
+
+.awbf-summary-card__title {
+	font-family: var(--awbf-font-heading);
+	font-size: 1.4rem;
+	margin: 0.2rem 0 0.45rem;
+	color: var(--awbf-text);
+}
+
+.awbf-summary-card__desc {
+	font-size: 0.88rem;
+	color: var(--awbf-text-muted);
+	margin: 0 0 1rem;
+}
+
+.awbf-summary-card__price-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	padding-top: 0.85rem;
+	border-top: 1px solid var(--awbf-border);
+	margin-bottom: 1rem;
+}
+
+.awbf-summary-card__price-label {
+	font-size: 0.85rem;
+	color: var(--awbf-text-muted);
+}
+
+.awbf-summary-card__price {
+	font-family: var(--awbf-font-heading);
+	font-size: 1.65rem;
+	color: var(--awbf-text);
+}
+
+.awbf-summary-card__extras {
+	font-size: 0.84rem;
+	color: var(--awbf-text-muted);
+	margin: 0 0 0.85rem;
+	padding-left: 1rem;
+}
+
+.awbf-summary-card__review {
+	margin-top: 1.15rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--awbf-border);
+	font-size: 0.84rem;
+}
+
+.awbf-stars {
+	color: #c58b2a;
+	letter-spacing: 0.08em;
+	font-size: 0.85rem;
+	margin-bottom: 0.3rem;
+}
+
+.awbf-review-quote {
+	font-style: italic;
+	margin: 0 0 0.3rem;
+	color: var(--awbf-text);
+}
+
+.awbf-review-author {
+	color: var(--awbf-text-muted);
+	font-size: 0.78rem;
+}
+
+/* ==========================================================================
+   Step 2: Intro Offers Grid (1–6 Responsive Layouts)
+   ========================================================================== */
+.awbf-intro-section {
+	margin-bottom: 2.25rem;
+}
+
+.awbf-intro-grid {
+	display: grid;
+	gap: 1rem;
+}
+
+.awbf-intro-grid--count-1 { grid-template-columns: 1fr; }
+.awbf-intro-grid--count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.awbf-intro-grid--count-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.awbf-intro-grid--count-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.awbf-intro-grid--count-5,
+.awbf-intro-grid--count-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.awbf-intro-card {
+	display: flex;
+	flex-direction: column;
+	background: var(--awbf-surface);
+	border: 1.5px solid var(--awbf-border);
+	border-radius: var(--awbf-radius);
+	overflow: hidden;
+	text-align: left;
+	padding: 0;
+	cursor: pointer;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+	font-family: inherit;
+	color: inherit;
+}
+
+.awbf-intro-card:hover {
+	border-color: var(--awbf-border-strong);
+}
+
+.awbf-intro-card.is-selected {
+	border-color: var(--awbf-accent);
+	box-shadow: 0 0 0 1px var(--awbf-accent);
+}
+
+.awbf-intro-card__img {
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	object-fit: cover;
+	display: block;
+}
+
+.awbf-intro-card__body {
+	padding: 0.9rem 1rem 1rem;
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+}
+
+.awbf-intro-card__head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 0.5rem;
+	margin-bottom: 0.35rem;
+}
+
+.awbf-intro-card__name {
+	font-family: var(--awbf-font-heading);
+	font-size: 1.12rem;
+	color: var(--awbf-text);
+}
+
+.awbf-intro-card__price {
+	font-family: var(--awbf-font-heading);
+	font-size: 1.25rem;
+	white-space: nowrap;
+}
+
+.awbf-intro-card__desc {
+	font-size: 0.82rem;
+	color: var(--awbf-text-muted);
+	margin: 0 0 0.7rem;
+	flex: 1;
+}
+
+.awbf-intro-card__state {
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--awbf-accent);
+}
+
+/* ==========================================================================
+   Step 2: Expandable Categories, Services, Add-ons & Inline Session Packs
+   ========================================================================== */
+.awbf-category {
+	border-top: 1px solid var(--awbf-border);
+}
+
+.awbf-category:last-child {
+	border-bottom: 1px solid var(--awbf-border);
+}
+
+.awbf-category__trigger {
+	width: 100%;
+	background: none;
+	border: none;
+	padding: 1rem 0.25rem;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	cursor: pointer;
+	font-family: var(--awbf-font-heading);
+	font-size: 1.25rem;
+	color: var(--awbf-text);
+	text-align: left;
+}
+
+.awbf-category__meta {
+	font-family: var(--awbf-font-body);
+	font-size: 0.82rem;
+	color: var(--awbf-text-muted);
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+}
+
+.awbf-category__panel {
+	padding: 0 0 1.1rem;
+}
+
+.awbf-service-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+}
+
+.awbf-service-row {
+	background: var(--awbf-surface);
+	border: 1.5px solid var(--awbf-border);
+	border-radius: var(--awbf-radius);
+	overflow: hidden;
+	transition: border-color 0.15s ease;
+}
+
+.awbf-service-row.is-selected {
+	border-color: var(--awbf-accent);
+}
+
+.awbf-service-row__btn {
+	width: 100%;
+	background: none;
+	border: none;
+	padding: 0.9rem 1.05rem;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	text-align: left;
+	cursor: pointer;
+	font-family: inherit;
+	color: inherit;
+}
+
+.awbf-service-row__name {
+	font-weight: 600;
+	font-size: 0.96rem;
+	color: var(--awbf-text);
+}
+
+.awbf-service-row__sub {
+	font-size: 0.82rem;
+	color: var(--awbf-text-muted);
+	margin-top: 0.15rem;
+}
+
+.awbf-service-row__price {
+	font-family: var(--awbf-font-heading);
+	font-size: 1.2rem;
+	white-space: nowrap;
+}
+
+.awbf-service-options {
+	padding: 0.75rem 1.05rem 1rem;
+	border-top: 1px solid var(--awbf-border);
+	background: #faf8f5;
+}
+
+.awbf-options-title {
+	font-size: 0.8rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--awbf-text-muted);
+	margin: 0 0 0.55rem;
+}
+
+.awbf-extra-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding: 0.4rem 0;
+	font-size: 0.88rem;
+}
+
+.awbf-extra-item label {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	cursor: pointer;
+}
+
+.awbf-stepper {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.awbf-stepper__btn {
+	width: 28px;
+	height: 28px;
+	border-radius: 4px;
+	border: 1px solid var(--awbf-border-strong);
+	background: var(--awbf-surface);
+	cursor: pointer;
+	font-weight: 700;
+}
+
+/* Inline Session Packs Teaser & Drawer */
+.awbf-packs-teaser {
+	margin-top: 0.75rem;
+	font-size: 0.84rem;
+	color: var(--awbf-text-muted);
+}
+
+.awbf-packs-drawer {
+	margin-top: 0.75rem;
+	padding: 0.9rem;
+	background: #faf8f5;
+	border: 1px solid var(--awbf-border);
+	border-radius: var(--awbf-radius);
+}
+
+.awbf-packs-group__title {
+	font-size: 0.78rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--awbf-text-muted);
+	margin: 0.65rem 0 0.4rem;
+}
+
+.awbf-packs-group:first-child .awbf-packs-group__title {
+	margin-top: 0;
+}
+
+.awbf-pack-card {
+	width: 100%;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	background: var(--awbf-surface);
+	border: 1.5px solid var(--awbf-border);
+	border-radius: var(--awbf-radius);
+	padding: 0.75rem 0.95rem;
+	margin-bottom: 0.5rem;
+	text-align: left;
+	cursor: pointer;
+	font-family: inherit;
+	color: inherit;
+}
+
+.awbf-pack-card.is-selected {
+	border-color: var(--awbf-accent);
+}
+
+.awbf-pack-badge {
+	display: inline-block;
+	padding: 0.12rem 0.45rem;
+	border-radius: 99px;
+	background: #f5e6e6;
+	color: var(--awbf-accent);
+	font-size: 0.74rem;
+	font-weight: 700;
+	margin-left: 0.4rem;
+}
+
+/* ==========================================================================
+   Step 3: Calendar, Morning/Afternoon/Evening Tabs & Multi-Slot Pack Picker
+   ========================================================================== */
+.awbf-calendar {
+	background: var(--awbf-surface);
+	border: 1px solid var(--awbf-border);
+	border-radius: var(--awbf-radius);
+	padding: 1.15rem;
+	margin-bottom: 1.5rem;
+}
+
+.awbf-calendar__head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 0.9rem;
+}
+
+.awbf-calendar__month {
+	font-family: var(--awbf-font-heading);
+	font-size: 1.25rem;
+}
+
+.awbf-calendar__nav {
+	display: inline-flex;
+	gap: 0.4rem;
+}
+
+.awbf-calendar__nav-btn {
+	width: 32px;
+	height: 32px;
+	border: 1px solid var(--awbf-border-strong);
+	border-radius: 4px;
+	background: var(--awbf-surface);
+	cursor: pointer;
+	font-size: 1rem;
+}
+
+.awbf-calendar__weekdays,
+.awbf-calendar__days {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 4px;
+	text-align: center;
+}
+
+.awbf-calendar__weekdays {
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	color: var(--awbf-text-muted);
+	margin-bottom: 0.35rem;
+}
+
+.awbf-calendar__day {
+	height: 40px;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background: none;
+	font-family: inherit;
+	font-size: 0.9rem;
+	color: var(--awbf-text);
+	cursor: pointer;
+}
+
+.awbf-calendar__day:hover:not(:disabled) {
+	background: var(--awbf-bg-soft);
+}
+
+.awbf-calendar__day:disabled {
+	color: #c5beb6;
+	cursor: not-allowed;
+}
+
+.awbf-calendar__day.is-available {
+	font-weight: 600;
+}
+
+.awbf-calendar__day.is-selected {
+	background: var(--awbf-accent);
+	color: #ffffff;
+	font-weight: 700;
+}
+
+.awbf-period-tabs {
+	display: inline-flex;
+	gap: 0.4rem;
+	margin: 0.65rem 0 1rem;
+}
+
+.awbf-period-tab {
+	padding: 0.48rem 0.95rem;
+	border: 1px solid var(--awbf-border-strong);
+	border-radius: 4px;
+	background: var(--awbf-surface);
+	color: var(--awbf-text);
+	font-family: inherit;
+	font-size: 0.86rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.awbf-period-tab.is-active {
+	background: #1f1b18;
+	border-color: #1f1b18;
+	color: #ffffff;
+}
+
+.awbf-slot-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 0.55rem;
+	margin-bottom: 1rem;
+}
+
+.awbf-slot-btn {
+	padding: 0.65rem 0.4rem;
+	border: 1px solid var(--awbf-border-strong);
+	border-radius: 4px;
+	background: var(--awbf-surface);
+	color: var(--awbf-text);
+	font-family: inherit;
+	font-size: 0.88rem;
+	cursor: pointer;
+	transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.awbf-slot-btn:hover:not(:disabled) {
+	border-color: var(--awbf-accent);
+}
+
+.awbf-slot-btn.is-selected {
+	background: var(--awbf-accent);
+	border-color: var(--awbf-accent);
+	color: #ffffff;
+	font-weight: 700;
+}
+
+.awbf-slot-btn:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.awbf-pack-slots-list {
+	list-style: none;
+	margin: 0 0 1rem;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+}
+
+.awbf-pack-slot-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 0.65rem;
+	background: var(--awbf-bg-soft);
+	border-radius: 4px;
+	font-size: 0.84rem;
+}
+
+.awbf-pack-service-picker {
+	margin-bottom: 1rem;
+	padding: 0.85rem 1rem;
+	background: var(--awbf-surface);
+	border: 1px solid var(--awbf-border);
+	border-radius: var(--awbf-radius);
+}
+
+.awbf-time-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem 1rem;
+	margin-top: 1.25rem;
+}
+
+/* Mobile Sticky Bottom Bar */
+.awbf-mobile-bar {
+	display: none;
+}
+
+/* Checkout Birthday Promo Text */
+.awbf-checkout-birthday-promo {
+	margin: 0.75rem 0 0.5rem;
+	font-size: 0.92rem;
+	font-weight: 600;
+	color: var(--awbf-text);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 900px) {
+	.awbf-layout {
+		grid-template-columns: 1fr;
+		gap: 1.5rem;
+	}
+
+	.awbf-sidebar {
+		position: static;
+	}
+
+	.awbf-sessions .awbf-sidebar {
+		display: none;
+	}
+
+	.awbf-mobile-bar {
+		display: flex;
+		position: sticky;
+		bottom: 0;
+		z-index: 40;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.85rem 1rem;
+		margin-top: 1.25rem;
+		background: var(--awbf-surface);
+		border-top: 1px solid var(--awbf-border-strong);
+		box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+	}
+
+	.awbf-intro-grid--count-2,
+	.awbf-intro-grid--count-3,
+	.awbf-intro-grid--count-4,
+	.awbf-intro-grid--count-5,
+	.awbf-intro-grid--count-6 {
+		grid-template-columns: 1fr;
+	}
+
+	.awbf-slot-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
