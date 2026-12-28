@@ -18,7 +18,7 @@ No Gravity Forms, OTP plugins, or page builders are required. Divi 5 modules loa
    - **Step 2 (Choose Session):** place `[awbf_sessions]` or Divi 5 **"Booking Flow — Choose Session"**
    - **Step 3 (Pick a Time):** place `[awbf_time]` or Divi 5 **"Booking Flow — Pick a Time"**
 3. Open **Amelia -> Booking Flow** and assign those three pages.
-4. *(Optional)* Select an Amelia category for **Intro Offers** (up to 6 visible services; leave unset to hide intro offers), pair comparison regular services for crossed-out pricing, exclude hidden categories, and toggle optional **Checkout Birthday (Month + Day)** dropdowns.
+4. *(Optional)* Select an Amelia category for **Intro Offers** (up to 6 visible services; leave unset to hide intro offers), pair comparison regular services for crossed-out pricing, and exclude hidden categories. (Optional WooCommerce Block Checkout birthday collection and Staff User Switching live in the companion **Amelia WooCommerce Customer Link** plugin under **Amelia → Customer Link**.)
 
 ## Shortcodes
 

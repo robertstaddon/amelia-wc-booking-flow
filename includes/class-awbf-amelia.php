@@ -449,42 +449,6 @@ final class AWBF_Amelia {
 	}
 
 	/**
-	 * Update Amelia customer's native birthday column (YYYY-MM-DD) when empty or requested.
-	 */
-	public static function update_customer_birthday( string $email, int $wp_user_id, string $ymd ): bool {
-		global $wpdb;
-		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $ymd ) || ! self::table_exists( 'users' ) ) {
-			return false;
-		}
-
-		$customer = $wp_user_id > 0 ? self::get_customer_by_wp_user_id( $wp_user_id ) : null;
-		if ( ! $customer && '' !== $email ) {
-			$customer = self::get_customer_by_email( $email );
-		}
-		if ( ! $customer ) {
-			return false;
-		}
-
-		// Do not overwrite an existing full birthday (with real birth year) if already populated.
-		$existing = trim( (string) ( $customer['birthday'] ?? '' ) );
-		if ( '' !== $existing && '0000-00-00' !== $existing ) {
-			return false;
-		}
-
-		$table = self::table( 'users' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$updated = $wpdb->update(
-			$table,
-			array( 'birthday' => $ymd ),
-			array( 'id' => (int) $customer['id'] ),
-			array( '%s' ),
-			array( '%d' )
-		);
-
-		return false !== $updated;
-	}
-
-	/**
 	 * Health check summary for the admin settings page.
 	 *
 	 * @return array<string,mixed>

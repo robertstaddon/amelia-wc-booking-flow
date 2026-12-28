@@ -114,10 +114,6 @@ final class AWBF_Admin {
 			'otp_email_subject'             => sanitize_text_field( (string) ( $post['otp_email_subject'] ?? '' ) ),
 			'otp_email_body'                => sanitize_textarea_field( (string) ( $post['otp_email_body'] ?? '' ) ),
 			'mailchimp_step1_transactional' => ! empty( $post['mailchimp_step1_transactional'] ) ? 1 : 0,
-
-			'checkout_birthday_enabled'     => ! empty( $post['checkout_birthday_enabled'] ) ? 1 : 0,
-			'checkout_birthday_promo_text'  => sanitize_text_field( (string) ( $post['checkout_birthday_promo_text'] ?? '' ) ),
-			'checkout_birthday_hide_saved'  => ! empty( $post['checkout_birthday_hide_saved'] ) ? 1 : 0,
 		);
 
 		AWBF_Settings::save( $values );
@@ -397,35 +393,6 @@ final class AWBF_Admin {
 							<label><?php esc_html_e( 'Max sends / IP / hour:', 'amelia-wc-booking-flow' ); ?> <input type="number" name="otp_max_sends_per_ip_hour" min="10" max="500" value="<?php echo esc_attr( (string) $s['otp_max_sends_per_ip_hour'] ); ?>" class="small-text" /></label>
 							&nbsp;&nbsp;
 							<label><?php esc_html_e( 'Max sends / email / hour:', 'amelia-wc-booking-flow' ); ?> <input type="number" name="otp_max_sends_per_email_hour" min="3" max="30" value="<?php echo esc_attr( (string) $s['otp_max_sends_per_email_hour'] ); ?>" class="small-text" /></label>
-						</td>
-					</tr>
-				</table>
-
-				<h2 class="title"><?php esc_html_e( 'WooCommerce Checkout Birthday Field (Optional)', 'amelia-wc-booking-flow' ); ?></h2>
-				<table class="form-table" role="presentation">
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Month + Day Birthday Dropdowns', 'amelia-wc-booking-flow' ); ?></th>
-						<td>
-							<label>
-								<input type="checkbox" name="checkout_birthday_enabled" value="1" <?php checked( 1, (int) $s['checkout_birthday_enabled'] ); ?> />
-								<?php esc_html_e( 'Add native Birthday Month and Birthday Day dropdowns (no year) to WooCommerce Block Checkout', 'amelia-wc-booking-flow' ); ?>
-							</label>
-							<p class="description"><?php esc_html_e( 'Saves MM/DD to Order & User meta, writes 1904-MM-DD (sentinel leap year) to Amelia customer birthday when empty, and syncs MM/DD to Mailchimp BIRTHDAY merge field when subscribed.', 'amelia-wc-booking-flow' ); ?></p>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row"><label for="awbf_checkout_birthday_promo_text"><?php esc_html_e( 'Text Above Birthday Fields', 'amelia-wc-booking-flow' ); ?></label></th>
-						<td>
-							<input type="text" id="awbf_checkout_birthday_promo_text" name="checkout_birthday_promo_text" class="large-text" value="<?php echo esc_attr( (string) $s['checkout_birthday_promo_text'] ); ?>" />
-						</td>
-					</tr>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Hide When Already Saved', 'amelia-wc-booking-flow' ); ?></th>
-						<td>
-							<label>
-								<input type="checkbox" name="checkout_birthday_hide_saved" value="1" <?php checked( 1, (int) $s['checkout_birthday_hide_saved'] ); ?> />
-								<?php esc_html_e( 'Hide the birthday dropdowns for logged-in customers who already have a birthday on file', 'amelia-wc-booking-flow' ); ?>
-							</label>
 						</td>
 					</tr>
 				</table>

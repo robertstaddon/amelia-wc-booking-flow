@@ -56,11 +56,6 @@ final class AWBF_Settings {
 			'otp_email_subject'             => __( 'Your {site_name} login code: {code}', 'amelia-wc-booking-flow' ),
 			'otp_email_body'                => __( "Hi {first_name},\n\nYour 6-digit verification code is:\n\n{code}\n\nThis code expires in {expiry_minutes} minutes. If you didn't request it, you can safely ignore this email.\n\n— {site_name}", 'amelia-wc-booking-flow' ),
 			'mailchimp_step1_transactional' => 1,
-
-			// Optional Checkout Birthday (Month + Day).
-			'checkout_birthday_enabled'     => 0,
-			'checkout_birthday_promo_text'  => __( 'Receive a special discount on your birthday', 'amelia-wc-booking-flow' ),
-			'checkout_birthday_hide_saved'  => 1,
 		);
 	}
 
@@ -212,28 +207,6 @@ final class AWBF_Settings {
 	 */
 	public static function mailchimp_step1_transactional_enabled(): bool {
 		return 1 === (int) self::get( 'mailchimp_step1_transactional', 1 );
-	}
-
-	/**
-	 * Whether Month + Day birthday fields are enabled on Block Checkout.
-	 */
-	public static function checkout_birthday_enabled(): bool {
-		return 1 === (int) self::get( 'checkout_birthday_enabled', 0 );
-	}
-
-	/**
-	 * Whether to hide the checkout birthday fields if customer already has a birthday saved.
-	 */
-	public static function checkout_birthday_hide_saved(): bool {
-		return 1 === (int) self::get( 'checkout_birthday_hide_saved', 1 );
-	}
-
-	/**
-	 * Custom promo text shown above the checkout birthday dropdowns.
-	 */
-	public static function checkout_birthday_promo_text(): string {
-		$text = trim( (string) self::get( 'checkout_birthday_promo_text', '' ) );
-		return '' !== $text ? $text : __( 'Receive a special discount on your birthday', 'amelia-wc-booking-flow' );
 	}
 
 	/**

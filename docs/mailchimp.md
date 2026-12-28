@@ -12,7 +12,7 @@
    - Assign one WooCommerce product per Amelia category (~6 products) so abandoned-cart emails display the matching modality name and photo.
 3. **Marketing Opt-In & Birthday (Step 4 Checkout):**
    - Full marketing opt-in stays on WooCommerce Checkout via Mailchimp for WooCommerce's native newsletter checkbox.
-   - When **Checkout Birthday (Month + Day)** is enabled, `MM/DD` syncs to Mailchimp's `BIRTHDAY` merge field for subscribed contacts and writes `1904-MM-DD` (sentinel leap year) to Amelia when empty.
+   - Optional Checkout Birthday collection (Month + Day) is managed in **Amelia → Customer Link → Birthday collection** (`amelia-wc-customer-link` v1.7.0+), which writes `1904-MM-DD` (sentinel leap year) to Amelia when empty and syncs `MM/DD` dynamically to your Mailchimp audience's birthday merge field (e.g., `MMERGE10`) for subscribed contacts.
 
 ## Important Conflict Checks
 - Confirm **Mailchimp for WooCommerce -> Audience -> Submit subscribed only** is **OFF** if you want non-subscribed guests to receive Mailchimp's single transactional abandoned-cart email.
