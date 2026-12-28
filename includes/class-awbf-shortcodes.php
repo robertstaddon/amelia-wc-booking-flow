@@ -169,7 +169,7 @@ final class AWBF_Shortcodes {
 			if ( 'first_time' === $intro_visibility && is_user_logged_in() ) {
 				$current_user = wp_get_current_user();
 				if ( $current_user instanceof \WP_User && ! AWBF_Auth::is_privileged_user( $current_user ) ) {
-					$show_intro_card = AWBF_Offers::is_eligible_for_intro_offers( (string) $current_user->user_email, (int) $current_user->ID );
+					$show_intro_card = AWBF_Offers::is_current_user_eligible();
 				}
 			}
 
