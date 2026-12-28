@@ -67,6 +67,7 @@
 		const staffSwitchMsg = root.querySelector('[data-awbf-staff-switch-msg]');
 		const staffSwitchBtn = root.querySelector('[data-awbf-staff-switch-btn]');
 		const staffSwitchLabel = root.querySelector('[data-awbf-staff-switch-label]');
+		const startIntrosEl = root.querySelector('[data-awbf-start-intros]');
 
 		function showScreen(name) {
 			Object.keys(screens).forEach(function (k) {
@@ -74,6 +75,9 @@
 					screens[k].hidden = k !== name;
 				}
 			});
+			if (startIntrosEl && startIntrosEl.dataset.hideOnReturning === '1') {
+				startIntrosEl.hidden = (name === 'otp' || name === 'password');
+			}
 			clearErrors();
 		}
 

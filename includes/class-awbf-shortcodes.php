@@ -159,9 +159,38 @@ final class AWBF_Shortcodes {
 		$show_summary = in_array( strtolower( (string) $atts['show_summary'] ), array( 'on', '1', 'true', 'yes' ), true );
 		$in_popup     = in_array( strtolower( (string) $atts['in_popup'] ), array( 'on', '1', 'true', 'yes' ), true );
 
+		$start_intros      = array();
+		$intro_visibility  = AWBF_Settings::intro_visibility();
+		$intro_category_id = AWBF_Settings::intro_category_id();
+		if ( ! $in_popup && ! $is_preselected && $intro_category_id > 0 && 'off' !== $intro_visibility ) {
+			$show_intro_card = true;
+			if ( 'first_time' === $intro_visibility && is_user_logged_in() ) {
+				$current_user = wp_get_current_user();
+				if ( $current_user instanceof \WP_User && ! AWBF_Auth::is_privileged_user( $current_user ) ) {
+					$show_intro_card = AWBF_Offers::is_eligible_for_intro_offers( (string) $current_user->user_email, (int) $current_user->ID );
+				}
+			}
+
+			if ( $show_intro_card ) {
+				foreach ( AWBF_Amelia::get_services( false ) as $svc ) {
+					if ( (int) $svc['categoryId'] === $intro_category_id ) {
+						$start_intros[] = $svc;
+						if ( count( $start_intros ) >= 6 ) {
+							break;
+						}
+					}
+				}
+			}
+		}
+
+		$has_start_intros = array() !== $start_intros;
+		$currency_symbol  = function_exists( 'get_woocommerce_currency_symbol' )
+			? html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' )
+			: '$';
+
 		ob_start();
 		?>
-		<div class="awbf-app awbf-start"
+		<div class="awbf-app awbf-start<?php echo $has_start_intros ? ' awbf-start--with-intros' : ''; ?>"
 			data-awbf-start="1"
 			data-service-id="<?php echo esc_attr( (string) $service_id ); ?>"
 			data-package-id="<?php echo esc_attr( (string) $package_id ); ?>"
@@ -171,6 +200,7 @@ final class AWBF_Shortcodes {
 			data-default-subheading="<?php echo esc_attr( $subheading ); ?>"
 			data-default-button="<?php echo esc_attr( $button_text ); ?>">
 
+			<div class="awbf-start__main">
 			<div class="awbf-start__summary" data-awbf-offer-summary <?php echo ( $show_summary && $is_preselected ) ? '' : 'hidden'; ?>></div>
 
 			<div class="awbf-notice awbf-notice--staff" data-awbf-staff-banner hidden></div>
@@ -265,6 +295,36 @@ final class AWBF_Shortcodes {
 					<button type="button" class="awbf-text-link" data-awbf-change-email><?php esc_html_e( 'Enter a different guest', 'amelia-wc-booking-flow' ); ?></button>
 				</div>
 			</div>
+			</div>
+
+			<?php if ( $has_start_intros ) : ?>
+				<?php
+				$eyebrow = AWBF_Settings::start_intro_eyebrow();
+				$card_h  = AWBF_Settings::start_intro_heading();
+				?>
+				<aside class="awbf-start__aside" data-awbf-start-intros data-hide-on-returning="<?php echo 'first_time' === $intro_visibility ? '1' : '0'; ?>">
+					<div class="awbf-start-intros">
+						<?php if ( '' !== $eyebrow ) : ?>
+							<p class="awbf-eyebrow"><?php echo esc_html( $eyebrow ); ?></p>
+						<?php endif; ?>
+						<h3 class="awbf-start-intros__title"><?php echo esc_html( $card_h ); ?></h3>
+						<ul class="awbf-start-intros__list">
+							<?php foreach ( $start_intros as $isvc ) : ?>
+								<?php
+								$price_num = (float) $isvc['price'];
+								$price_str = ( floor( $price_num ) === $price_num )
+									? number_format( $price_num, 0 )
+									: number_format( $price_num, 2 );
+								?>
+								<li class="awbf-start-intros__item">
+									<span class="awbf-start-intros__name"><?php echo esc_html( (string) $isvc['name'] ); ?></span>
+									<span class="awbf-start-intros__price"><?php echo esc_html( $currency_symbol . $price_str ); ?></span>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+					</div>
+				</aside>
+			<?php endif; ?>
 		</div>
 		<?php
 		return (string) ob_get_clean();

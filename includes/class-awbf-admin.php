@@ -96,6 +96,8 @@ final class AWBF_Admin {
 			'intro_category_id'             => absint( $post['intro_category_id'] ?? 0 ),
 			'intro_visibility'              => $visibility,
 			'intro_compare_map'             => $compare_map,
+			'start_intro_eyebrow'           => sanitize_text_field( (string) ( $post['start_intro_eyebrow'] ?? '' ) ),
+			'start_intro_heading'           => sanitize_text_field( (string) ( $post['start_intro_heading'] ?? '' ) ),
 
 			'excluded_category_ids'         => $excluded_ids,
 			'enable_packs'                  => ! empty( $post['enable_packs'] ) ? 1 : 0,
@@ -259,6 +261,20 @@ final class AWBF_Admin {
 								<option value="everyone" <?php selected( $s['intro_visibility'], 'everyone' ); ?>><?php esc_html_e( 'Everyone', 'amelia-wc-booking-flow' ); ?></option>
 								<option value="off" <?php selected( $s['intro_visibility'], 'off' ); ?>><?php esc_html_e( 'Nobody (off)', 'amelia-wc-booking-flow' ); ?></option>
 							</select>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="awbf_start_intro_eyebrow"><?php esc_html_e( 'Step 1 Intro Card Eyebrow', 'amelia-wc-booking-flow' ); ?></label></th>
+						<td>
+							<input type="text" id="awbf_start_intro_eyebrow" name="start_intro_eyebrow" class="regular-text" value="<?php echo esc_attr( (string) $s['start_intro_eyebrow'] ); ?>" placeholder="<?php esc_attr_e( 'FIRST VISIT?', 'amelia-wc-booking-flow' ); ?>" />
+							<p class="description"><?php esc_html_e( 'Small uppercase label above the Step 1 intro offers card (leave blank to omit).', 'amelia-wc-booking-flow' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="awbf_start_intro_heading"><?php esc_html_e( 'Step 1 Intro Card Heading', 'amelia-wc-booking-flow' ); ?></label></th>
+						<td>
+							<input type="text" id="awbf_start_intro_heading" name="start_intro_heading" class="large-text" value="<?php echo esc_attr( (string) $s['start_intro_heading'] ); ?>" placeholder="<?php esc_attr_e( 'Your intro offers are waiting on the next step.', 'amelia-wc-booking-flow' ); ?>" />
+							<p class="description"><?php esc_html_e( 'Shown on the right side of the Step 1 Start / Login page above the list of intro offers.', 'amelia-wc-booking-flow' ); ?></p>
 						</td>
 					</tr>
 					<?php if ( array() !== $intro_services ) : ?>

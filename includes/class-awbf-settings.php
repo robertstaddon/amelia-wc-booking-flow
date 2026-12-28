@@ -35,6 +35,8 @@ final class AWBF_Settings {
 			'intro_category_id'             => 0,
 			'intro_visibility'              => 'first_time', // first_time | everyone | off
 			'intro_compare_map'             => array(),      // [ intro_service_id => regular_service_id ]
+			'start_intro_eyebrow'           => __( 'FIRST VISIT?', 'amelia-wc-booking-flow' ),
+			'start_intro_heading'           => __( 'Your intro offers are waiting on the next step.', 'amelia-wc-booking-flow' ),
 
 			// Sessions & packs.
 			'excluded_category_ids'         => array(),
@@ -149,6 +151,21 @@ final class AWBF_Settings {
 	public static function intro_visibility(): string {
 		$val = (string) self::get( 'intro_visibility', 'first_time' );
 		return in_array( $val, array( 'first_time', 'everyone', 'off' ), true ) ? $val : 'first_time';
+	}
+
+	/**
+	 * Eyebrow label above the Step 1 intro offers preview card.
+	 */
+	public static function start_intro_eyebrow(): string {
+		return trim( (string) self::get( 'start_intro_eyebrow', __( 'FIRST VISIT?', 'amelia-wc-booking-flow' ) ) );
+	}
+
+	/**
+	 * Heading text inside the Step 1 intro offers preview card.
+	 */
+	public static function start_intro_heading(): string {
+		$text = trim( (string) self::get( 'start_intro_heading', '' ) );
+		return '' !== $text ? $text : __( 'Your intro offers are waiting on the next step.', 'amelia-wc-booking-flow' );
 	}
 
 	/**
