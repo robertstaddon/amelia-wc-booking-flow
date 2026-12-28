@@ -79,9 +79,6 @@ final class AWBF_Admin {
 			}
 		}
 
-		$excluded_raw = isset( $post['excluded_category_ids'] ) && is_array( $post['excluded_category_ids'] ) ? $post['excluded_category_ids'] : array();
-		$excluded_ids = array_values( array_unique( array_filter( array_map( 'absint', $excluded_raw ) ) ) );
-
 		$visibility = sanitize_key( (string) ( $post['intro_visibility'] ?? 'first_time' ) );
 		if ( ! in_array( $visibility, array( 'first_time', 'everyone', 'off' ), true ) ) {
 			$visibility = 'first_time';
@@ -96,14 +93,8 @@ final class AWBF_Admin {
 			'intro_category_id'             => absint( $post['intro_category_id'] ?? 0 ),
 			'intro_visibility'              => $visibility,
 			'intro_compare_map'             => $compare_map,
-			'start_intro_eyebrow'           => sanitize_text_field( (string) ( $post['start_intro_eyebrow'] ?? '' ) ),
-			'start_intro_heading'           => sanitize_text_field( (string) ( $post['start_intro_heading'] ?? '' ) ),
 
-			'excluded_category_ids'         => $excluded_ids,
 			'enable_packs'                  => ! empty( $post['enable_packs'] ) ? 1 : 0,
-			'review_quote'                  => sanitize_textarea_field( (string) ( $post['review_quote'] ?? '' ) ),
-			'review_author'                 => sanitize_text_field( (string) ( $post['review_author'] ?? '' ) ),
-
 			'timezone_label'                => sanitize_text_field( (string) ( $post['timezone_label'] ?? '' ) ),
 
 			'allow_guest_booking'           => ! empty( $post['allow_guest_booking'] ) ? 1 : 0,
@@ -145,7 +136,6 @@ final class AWBF_Admin {
 		$services    = AWBF_Amelia::get_services( true );
 		$intro_cat   = (int) $s['intro_category_id'];
 		$compare_map = AWBF_Settings::intro_compare_map();
-		$excluded    = AWBF_Settings::excluded_category_ids();
 		$health      = AWBF_Amelia::health_check();
 		$time_url    = AWBF_Settings::time_page_url();
 
@@ -263,20 +253,6 @@ final class AWBF_Admin {
 							</select>
 						</td>
 					</tr>
-					<tr>
-						<th scope="row"><label for="awbf_start_intro_eyebrow"><?php esc_html_e( 'Step 1 Intro Card Eyebrow', 'amelia-wc-booking-flow' ); ?></label></th>
-						<td>
-							<input type="text" id="awbf_start_intro_eyebrow" name="start_intro_eyebrow" class="regular-text" value="<?php echo esc_attr( (string) $s['start_intro_eyebrow'] ); ?>" placeholder="<?php esc_attr_e( 'FIRST VISIT?', 'amelia-wc-booking-flow' ); ?>" />
-							<p class="description"><?php esc_html_e( 'Small uppercase label above the Step 1 intro offers card (leave blank to omit).', 'amelia-wc-booking-flow' ); ?></p>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row"><label for="awbf_start_intro_heading"><?php esc_html_e( 'Step 1 Intro Card Heading', 'amelia-wc-booking-flow' ); ?></label></th>
-						<td>
-							<input type="text" id="awbf_start_intro_heading" name="start_intro_heading" class="large-text" value="<?php echo esc_attr( (string) $s['start_intro_heading'] ); ?>" placeholder="<?php esc_attr_e( 'Your intro offers are waiting on the next step.', 'amelia-wc-booking-flow' ); ?>" />
-							<p class="description"><?php esc_html_e( 'Shown on the right side of the Step 1 Start / Login page above the list of intro offers.', 'amelia-wc-booking-flow' ); ?></p>
-						</td>
-					</tr>
 					<?php if ( array() !== $intro_services ) : ?>
 						<tr>
 							<th scope="row"><?php esc_html_e( 'Regular Price Comparison & Offer Links', 'amelia-wc-booking-flow' ); ?></th>
@@ -322,20 +298,11 @@ final class AWBF_Admin {
 					<?php endif; ?>
 				</table>
 
-				<h2 class="title"><?php esc_html_e( 'Sessions, Packs & Display', 'amelia-wc-booking-flow' ); ?></h2>
+				<h2 class="title"><?php esc_html_e( 'Sessions & Time Defaults', 'amelia-wc-booking-flow' ); ?></h2>
+				<p class="description">
+					<?php esc_html_e( 'Per-page display options (Step 1 intro card text, excluded categories, and right-panel review quotes) are configured directly on each Divi 5 module or shortcode.', 'amelia-wc-booking-flow' ); ?>
+				</p>
 				<table class="form-table" role="presentation">
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Exclude Categories from "Or choose any session"', 'amelia-wc-booking-flow' ); ?></th>
-						<td>
-							<?php foreach ( $categories as $cat ) : ?>
-								<?php $cid = (int) $cat['id']; ?>
-								<label style="display:block;margin-bottom:4px;">
-									<input type="checkbox" name="excluded_category_ids[]" value="<?php echo esc_attr( (string) $cid ); ?>" <?php checked( in_array( $cid, $excluded, true ) ); ?> <?php disabled( $cid === $intro_cat ); ?> />
-									<?php echo esc_html( $cat['name'] . ( $cid === $intro_cat ? ' (Intro Offers — always excluded)' : '' ) ); ?>
-								</label>
-							<?php endforeach; ?>
-						</td>
-					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Session Packs', 'amelia-wc-booking-flow' ); ?></th>
 						<td>
@@ -343,14 +310,6 @@ final class AWBF_Admin {
 								<input type="checkbox" name="enable_packs" value="1" <?php checked( 1, (int) $s['enable_packs'] ); ?> />
 								<?php esc_html_e( 'Show "Coming often? Save with session packs. See packs" under categories that have visible Amelia packages', 'amelia-wc-booking-flow' ); ?>
 							</label>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row"><label for="awbf_review_quote"><?php esc_html_e( 'Review Quote (Right Panel)', 'amelia-wc-booking-flow' ); ?></label></th>
-						<td>
-							<textarea id="awbf_review_quote" name="review_quote" rows="2" class="large-text"><?php echo esc_textarea( (string) $s['review_quote'] ); ?></textarea>
-							<br>
-							<input type="text" name="review_author" class="regular-text" value="<?php echo esc_attr( (string) $s['review_author'] ); ?>" placeholder="<?php esc_attr_e( 'Kristine V. · Google review', 'amelia-wc-booking-flow' ); ?>" />
 						</td>
 					</tr>
 					<tr>

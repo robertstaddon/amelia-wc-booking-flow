@@ -1,6 +1,7 @@
 <?php
 /**
  * Divi 5 Integration: registers 3 native Divi 5 modules wrapping [awbf_start], [awbf_sessions], and [awbf_time].
+ * Uses Divi 5's native Module::render() wrapper so all Design & Advanced tab settings apply on the frontend.
  * Loads only when Divi 5 is active.
  *
  * @package Amelia_WC_Booking_Flow
@@ -13,6 +14,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use ET\Builder\Framework\DependencyManagement\Interfaces\DependencyInterface;
+use ET\Builder\FrontEnd\BlockParser\BlockParserStore;
+use ET\Builder\FrontEnd\Module\Style;
+use ET\Builder\Packages\Module\Layout\Components\ModuleElements\ModuleElements;
+use ET\Builder\Packages\Module\Module;
+use ET\Builder\Packages\Module\Options\Element\ElementClassnames;
 use ET\Builder\Packages\ModuleLibrary\ModuleRegistration;
 use ET\Builder\VisualBuilder\Assets\PackageBuildManager;
 
@@ -77,7 +83,7 @@ final class AWBF_Divi5 {
 	}
 
 	/**
-	 * Provide live Amelia services & packages dropdown options to Divi 5 Visual Builder.
+	 * Provide live Amelia services, packages, and categories to Divi 5 Visual Builder.
 	 */
 	public static function print_vb_inline_data(): void {
 		if ( ! function_exists( 'et_core_is_fb_enabled' ) || ! et_core_is_fb_enabled() ) {
@@ -110,9 +116,21 @@ final class AWBF_Divi5 {
 			);
 		}
 
+		$cat_labels = array();
+		foreach ( AWBF_Amelia::get_categories( true ) as $cat ) {
+			$cat_labels[] = $cat['name'] . ' (' . $cat['id'] . ')';
+		}
+
 		$data = array(
-			'services' => $services_opts,
-			'packages' => $packages_opts,
+			'services'       => $services_opts,
+			'packages'       => $packages_opts,
+			'categoriesHelp' => array() !== $cat_labels
+				? sprintf(
+					/* translators: %s: comma-separated list of Amelia categories and IDs */
+					__( 'Comma-separated category IDs to hide from "Or choose any session" (Intro Offers category is always excluded). Available: %s', 'amelia-wc-booking-flow' ),
+					implode( ', ', $cat_labels )
+				)
+				: __( 'Comma-separated Amelia category IDs to hide from "Or choose any session".', 'amelia-wc-booking-flow' ),
 		);
 		?>
 		<script type="text/javascript">
@@ -122,17 +140,146 @@ final class AWBF_Divi5 {
 	}
 
 	/**
-	 * Helper to read a desktop innerContent string value safely from Divi 5 module attrs.
+	 * Read a desktop innerContent string value safely from Divi 5 module attrs.
 	 *
-	 * @param array<string,mixed> $attrs Module attributes.
-	 * @param string              $key   Attribute key.
+	 * @param array<string,mixed> $attrs       Module attributes.
+	 * @param string              $key         Attribute key.
+	 * @param string              $default     Fallback when unset (or empty when $allow_empty is false).
+	 * @param bool                $allow_empty When true, an explicitly blank saved string returns '' instead of $default.
 	 */
-	public static function attr_val( array $attrs, string $key, string $default = '' ): string {
-		$val = $attrs[ $key ]['innerContent']['desktop']['value'] ?? null;
-		if ( null === $val || '' === $val ) {
+	public static function attr_val( array $attrs, string $key, string $default = '', bool $allow_empty = false ): string {
+		$has = isset( $attrs[ $key ]['innerContent']['desktop'] )
+			&& is_array( $attrs[ $key ]['innerContent']['desktop'] )
+			&& array_key_exists( 'value', $attrs[ $key ]['innerContent']['desktop'] );
+
+		if ( ! $has ) {
 			return $default;
 		}
-		return (string) $val;
+
+		$val = $attrs[ $key ]['innerContent']['desktop']['value'];
+		if ( null === $val ) {
+			return $default;
+		}
+
+		$str = (string) $val;
+		if ( '' === $str && ! $allow_empty ) {
+			return $default;
+		}
+
+		return $str;
+	}
+
+	/**
+	 * Shared Divi 5 module classnames helper.
+	 *
+	 * @param array<string,mixed> $args Divi classnames args.
+	 */
+	public static function module_classnames( array $args ): void {
+		$classnames_instance = $args['classnamesInstance'] ?? null;
+		$attrs               = $args['attrs'] ?? array();
+		if ( ! $classnames_instance || ! class_exists( ElementClassnames::class ) ) {
+			return;
+		}
+
+		$classnames_instance->add(
+			ElementClassnames::classnames(
+				array(
+					'attrs' => $attrs['module']['decoration'] ?? array(),
+				)
+			)
+		);
+	}
+
+	/**
+	 * Shared Divi 5 module styles helper (emits Design/Advanced tab styles onto frontend).
+	 *
+	 * @param array<string,mixed> $args Divi style args.
+	 */
+	public static function module_styles( array $args ): void {
+		if ( ! class_exists( Style::class ) || empty( $args['elements'] ) ) {
+			return;
+		}
+
+		$elements = $args['elements'];
+		$settings = $args['settings'] ?? array();
+
+		Style::add(
+			array(
+				'id'            => $args['id'],
+				'name'          => $args['name'],
+				'orderIndex'    => $args['orderIndex'],
+				'storeInstance' => $args['storeInstance'],
+				'styles'        => array(
+					$elements->style(
+						array(
+							'attrName'   => 'module',
+							'styleProps' => array(
+								'disabledOn' => array(
+									'disabledModuleVisibility' => $settings['disabledModuleVisibility'] ?? null,
+								),
+							),
+						)
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Shared Divi 5 module script data helper.
+	 *
+	 * @param array<string,mixed> $args Divi script data args.
+	 */
+	public static function module_script_data( array $args ): void {
+		if ( empty( $args['elements'] ) ) {
+			return;
+		}
+		$args['elements']->script_data(
+			array(
+				'attrName' => 'module',
+			)
+		);
+	}
+
+	/**
+	 * Wrap module HTML inside Divi 5's native Module::render() container so Design & Advanced settings work.
+	 *
+	 * @param array<string,mixed> $attrs    Module attributes.
+	 * @param \WP_Block|null      $block    Block instance.
+	 * @param ModuleElements|null $elements ModuleElements instance.
+	 * @param string              $html     Rendered shortcode HTML.
+	 */
+	public static function render_module_wrapper( array $attrs, $block, $elements, string $html ): string {
+		if ( ! class_exists( Module::class ) || ! $block instanceof \WP_Block || ! $elements instanceof ModuleElements ) {
+			return $html;
+		}
+
+		$parent = class_exists( BlockParserStore::class )
+			? BlockParserStore::get_parent( $block->parsed_block['id'], $block->parsed_block['storeInstance'] )
+			: null;
+
+		return (string) Module::render(
+			array(
+				'orderIndex'          => $block->parsed_block['orderIndex'],
+				'storeInstance'       => $block->parsed_block['storeInstance'],
+				'attrs'               => $attrs,
+				'elements'            => $elements,
+				'id'                  => $block->parsed_block['id'],
+				'name'                => $block->block_type->name,
+				'classnamesFunction'  => array( __CLASS__, 'module_classnames' ),
+				'moduleCategory'      => $block->block_type->category,
+				'stylesComponent'     => array( __CLASS__, 'module_styles' ),
+				'scriptDataComponent' => array( __CLASS__, 'module_script_data' ),
+				'parentAttrs'         => $parent->attrs ?? array(),
+				'parentId'            => $parent->id ?? '',
+				'parentName'          => $parent->blockName ?? '',
+				'children'            => $elements->style_components(
+					array(
+						'attrName' => 'module',
+					)
+				) . $html,
+			)
+		);
 	}
 }
 
@@ -155,19 +302,25 @@ final class AWBF_Divi5_Start_Module implements DependencyInterface {
 	}
 
 	/**
-	 * @param array<string,mixed> $attrs Module attributes.
+	 * @param array<string,mixed> $attrs    Module attributes.
+	 * @param string              $content  Inner block content.
+	 * @param \WP_Block|null      $block    Parsed block.
+	 * @param ModuleElements|null $elements Module elements helper.
 	 */
-	public static function render_callback( $attrs ): string {
+	public static function render_callback( array $attrs, string $content = '', $block = null, $elements = null ): string {
+		unset( $content );
 		$atts = array(
-			'service_id'   => AWBF_Divi5::attr_val( (array) $attrs, 'service_id', '0' ),
-			'package_id'   => AWBF_Divi5::attr_val( (array) $attrs, 'package_id', '0' ),
-			'heading'      => AWBF_Divi5::attr_val( (array) $attrs, 'heading', '' ),
-			'subheading'   => AWBF_Divi5::attr_val( (array) $attrs, 'subheading', '' ),
-			'button_text'  => AWBF_Divi5::attr_val( (array) $attrs, 'button_text', '' ),
-			'show_summary' => AWBF_Divi5::attr_val( (array) $attrs, 'show_summary', 'on' ),
-			'in_popup'     => AWBF_Divi5::attr_val( (array) $attrs, 'in_popup', 'off' ),
+			'service_id'    => AWBF_Divi5::attr_val( $attrs, 'service_id', '0' ),
+			'package_id'    => AWBF_Divi5::attr_val( $attrs, 'package_id', '0' ),
+			'heading'       => AWBF_Divi5::attr_val( $attrs, 'heading', '' ),
+			'subheading'    => AWBF_Divi5::attr_val( $attrs, 'subheading', '' ),
+			'button_text'   => AWBF_Divi5::attr_val( $attrs, 'button_text', '' ),
+			'show_summary'  => AWBF_Divi5::attr_val( $attrs, 'show_summary', 'on' ),
+			'in_popup'      => AWBF_Divi5::attr_val( $attrs, 'in_popup', 'off' ),
+			'intro_eyebrow' => AWBF_Divi5::attr_val( $attrs, 'intro_eyebrow', __( 'First Visit?', 'amelia-wc-booking-flow' ), true ),
+			'intro_heading' => AWBF_Divi5::attr_val( $attrs, 'intro_heading', __( 'Your intro offers are waiting on the next step.', 'amelia-wc-booking-flow' ) ),
 		);
-		return AWBF_Shortcodes::render_start( $atts );
+		return AWBF_Divi5::render_module_wrapper( $attrs, $block, $elements, AWBF_Shortcodes::render_start( $atts ) );
 	}
 }
 
@@ -190,19 +343,24 @@ final class AWBF_Divi5_Sessions_Module implements DependencyInterface {
 	}
 
 	/**
-	 * @param array<string,mixed> $attrs Module attributes.
+	 * @param array<string,mixed> $attrs    Module attributes.
+	 * @param string              $content  Inner block content.
+	 * @param \WP_Block|null      $block    Parsed block.
+	 * @param ModuleElements|null $elements Module elements helper.
 	 */
-	public static function render_callback( $attrs ): string {
+	public static function render_callback( array $attrs, string $content = '', $block = null, $elements = null ): string {
+		unset( $content );
 		$atts = array(
-			'heading'         => AWBF_Divi5::attr_val( (array) $attrs, 'heading', __( 'Choose your session', 'amelia-wc-booking-flow' ) ),
-			'intro_heading'   => AWBF_Divi5::attr_val( (array) $attrs, 'intro_heading', __( 'Your intro offers', 'amelia-wc-booking-flow' ) ),
-			'intro_eyebrow'   => AWBF_Divi5::attr_val( (array) $attrs, 'intro_eyebrow', __( 'BECAUSE IT IS YOUR FIRST VISIT', 'amelia-wc-booking-flow' ) ),
-			'catalog_heading' => AWBF_Divi5::attr_val( (array) $attrs, 'catalog_heading', __( 'Or choose any session', 'amelia-wc-booking-flow' ) ),
-			'show_intros'     => AWBF_Divi5::attr_val( (array) $attrs, 'show_intros', 'default' ),
-			'review_quote'    => AWBF_Divi5::attr_val( (array) $attrs, 'review_quote', '' ),
-			'review_author'   => AWBF_Divi5::attr_val( (array) $attrs, 'review_author', '' ),
+			'heading'            => AWBF_Divi5::attr_val( $attrs, 'heading', __( 'Choose your session', 'amelia-wc-booking-flow' ) ),
+			'intro_heading'      => AWBF_Divi5::attr_val( $attrs, 'intro_heading', __( 'Your intro offers', 'amelia-wc-booking-flow' ) ),
+			'intro_eyebrow'      => AWBF_Divi5::attr_val( $attrs, 'intro_eyebrow', __( 'BECAUSE IT IS YOUR FIRST VISIT', 'amelia-wc-booking-flow' ) ),
+			'catalog_heading'    => AWBF_Divi5::attr_val( $attrs, 'catalog_heading', __( 'Or choose any session', 'amelia-wc-booking-flow' ) ),
+			'show_intros'        => AWBF_Divi5::attr_val( $attrs, 'show_intros', 'default' ),
+			'exclude_categories' => AWBF_Divi5::attr_val( $attrs, 'exclude_categories', '' ),
+			'review_quote'       => AWBF_Divi5::attr_val( $attrs, 'review_quote', '' ),
+			'review_author'      => AWBF_Divi5::attr_val( $attrs, 'review_author', '' ),
 		);
-		return AWBF_Shortcodes::render_sessions( $atts );
+		return AWBF_Divi5::render_module_wrapper( $attrs, $block, $elements, AWBF_Shortcodes::render_sessions( $atts ) );
 	}
 }
 
@@ -225,14 +383,18 @@ final class AWBF_Divi5_Time_Module implements DependencyInterface {
 	}
 
 	/**
-	 * @param array<string,mixed> $attrs Module attributes.
+	 * @param array<string,mixed> $attrs    Module attributes.
+	 * @param string              $content  Inner block content.
+	 * @param \WP_Block|null      $block    Parsed block.
+	 * @param ModuleElements|null $elements Module elements helper.
 	 */
-	public static function render_callback( $attrs ): string {
+	public static function render_callback( array $attrs, string $content = '', $block = null, $elements = null ): string {
+		unset( $content );
 		$atts = array(
-			'heading'       => AWBF_Divi5::attr_val( (array) $attrs, 'heading', __( 'Pick a time.', 'amelia-wc-booking-flow' ) ),
-			'review_quote'  => AWBF_Divi5::attr_val( (array) $attrs, 'review_quote', '' ),
-			'review_author' => AWBF_Divi5::attr_val( (array) $attrs, 'review_author', '' ),
+			'heading'       => AWBF_Divi5::attr_val( $attrs, 'heading', __( 'Pick a time.', 'amelia-wc-booking-flow' ) ),
+			'review_quote'  => AWBF_Divi5::attr_val( $attrs, 'review_quote', '' ),
+			'review_author' => AWBF_Divi5::attr_val( $attrs, 'review_author', '' ),
 		);
-		return AWBF_Shortcodes::render_time( $atts );
+		return AWBF_Divi5::render_module_wrapper( $attrs, $block, $elements, AWBF_Shortcodes::render_time( $atts ) );
 	}
 }

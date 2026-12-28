@@ -22,6 +22,7 @@
 		const introEyebrow = root.dataset.introEyebrow || 'BECAUSE IT IS YOUR FIRST VISIT';
 		const catalogHeading = root.dataset.catalogHeading || 'Or choose any session';
 		const showIntrosAttr = root.dataset.showIntros || 'default';
+		const excludeCategories = (root.dataset.excludeCategories || '').trim();
 		const overrideQuote = root.dataset.reviewQuote || '';
 		const overrideAuthor = root.dataset.reviewAuthor || '';
 
@@ -525,9 +526,10 @@
 		}
 
 		// Load state + catalog in parallel
+		const catalogUrl = window.awbfConfig.ajaxUrl + '?action=awbf_catalog' + (excludeCategories ? '&exclude_categories=' + encodeURIComponent(excludeCategories) : '');
 		Promise.all([
 			fetch(window.awbfConfig.ajaxUrl + '?action=awbf_state', { credentials: 'same-origin' }).then(function (r) { return r.json(); }),
-			fetch(window.awbfConfig.ajaxUrl + '?action=awbf_catalog', { credentials: 'same-origin' }).then(function (r) { return r.json(); }),
+			fetch(catalogUrl, { credentials: 'same-origin' }).then(function (r) { return r.json(); }),
 		])
 			.then(function (results) {
 				visitor = results[0] && results[0].success ? results[0].data : {};

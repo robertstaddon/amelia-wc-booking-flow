@@ -157,6 +157,42 @@
           }
         }
       }
+    },
+    "intro_eyebrow": {
+      "type": "object",
+      "default": { "innerContent": { "desktop": { "value": "First Visit?" } } },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 45,
+            "render": true,
+            "attrName": "intro_eyebrow.innerContent",
+            "label": "Intro Card Eyebrow",
+            "description": "Small uppercase label above the right-side intro offers card (leave blank to omit).",
+            "component": { "name": "divi/text", "type": "field" }
+          }
+        }
+      }
+    },
+    "intro_heading": {
+      "type": "object",
+      "default": { "innerContent": { "desktop": { "value": "Your intro offers are waiting on the next step." } } },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 50,
+            "render": true,
+            "attrName": "intro_heading.innerContent",
+            "label": "Intro Card Heading",
+            "description": "Heading shown on the right-side intro offers card for new guests.",
+            "component": { "name": "divi/text", "type": "field" }
+          }
+        }
+      }
     }
   }
 }

@@ -60,8 +60,8 @@
             "priority": 20,
             "render": true,
             "attrName": "review_quote.innerContent",
-            "label": "Review Quote Override",
-            "description": "Leave blank to use plugin settings.",
+            "label": "Review Quote (Right Panel)",
+            "description": "Optional testimonial displayed beneath the booking summary card.",
             "component": { "name": "divi/text", "type": "field" }
           }
         }
@@ -78,7 +78,7 @@
             "priority": 25,
             "render": true,
             "attrName": "review_author.innerContent",
-            "label": "Review Author Override",
+            "label": "Review Author (Right Panel)",
             "component": { "name": "divi/text", "type": "field" }
           }
         }

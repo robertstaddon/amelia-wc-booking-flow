@@ -24,8 +24,8 @@ No Gravity Forms, OTP plugins, or page builders are required. Divi 5 modules loa
 
 | Shortcode | Purpose | Key Attributes |
 |---|---|---|
-| `[awbf_start]` | Step 1 Name + Email capture, customer creation, 6-digit email OTP, password fallback, Staff User Switching | `service_id`, `package_id`, `heading`, `subheading`, `button_text`, `show_summary="on"`, `in_popup="off"` |
-| `[awbf_sessions]` | Step 2 Intro offers (1–6), expandable categories, inline add-ons/group capacity, inline session packs, sticky summary card | `heading`, `intro_eyebrow`, `intro_heading`, `catalog_heading`, `show_intros="default\|off"`, `review_quote`, `review_author` |
+| `[awbf_start]` | Step 1 Name + Email capture, customer creation, 6-digit email OTP, password fallback, Staff User Switching, First Visit intro preview card | `service_id`, `package_id`, `heading`, `subheading`, `button_text`, `show_summary="on"`, `in_popup="off"`, `intro_eyebrow="First Visit?"`, `intro_heading` |
+| `[awbf_sessions]` | Step 2 Intro offers (1–6), expandable categories, inline add-ons/group capacity, inline session packs, sticky summary card | `heading`, `intro_eyebrow`, `intro_heading`, `catalog_heading`, `show_intros="default\|off"`, `exclude_categories="10"`, `review_quote`, `review_author` |
 | `[awbf_time]` | Step 3 Live Amelia availability calendar, Morning/Afternoon/Evening tabs, multi-slot package scheduler, `/payment/wc` handoff | `heading`, `review_quote`, `review_author` |
 | `[awbf_offer_summary]` | Optional standalone photo/title/price header for custom popups | `service_id`, `package_id` |
 

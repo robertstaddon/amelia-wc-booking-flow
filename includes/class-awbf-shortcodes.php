@@ -117,13 +117,15 @@ final class AWBF_Shortcodes {
 	public static function render_start( $atts = array() ): string {
 		$atts = shortcode_atts(
 			array(
-				'service_id'   => 0,
-				'package_id'   => 0,
-				'heading'      => '',
-				'subheading'   => '',
-				'button_text'  => '',
-				'show_summary' => 'on',
-				'in_popup'     => 'off',
+				'service_id'    => 0,
+				'package_id'    => 0,
+				'heading'       => '',
+				'subheading'    => '',
+				'button_text'   => '',
+				'show_summary'  => 'on',
+				'in_popup'      => 'off',
+				'intro_eyebrow' => __( 'First Visit?', 'amelia-wc-booking-flow' ),
+				'intro_heading' => __( 'Your intro offers are waiting on the next step.', 'amelia-wc-booking-flow' ),
 			),
 			is_array( $atts ) ? $atts : array(),
 			'awbf_start'
@@ -299,8 +301,11 @@ final class AWBF_Shortcodes {
 
 			<?php if ( $has_start_intros ) : ?>
 				<?php
-				$eyebrow = AWBF_Settings::start_intro_eyebrow();
-				$card_h  = AWBF_Settings::start_intro_heading();
+				$eyebrow = trim( (string) $atts['intro_eyebrow'] );
+				$card_h  = trim( (string) $atts['intro_heading'] );
+				if ( '' === $card_h ) {
+					$card_h = __( 'Your intro offers are waiting on the next step.', 'amelia-wc-booking-flow' );
+				}
 				?>
 				<aside class="awbf-start__aside" data-awbf-start-intros data-hide-on-returning="<?php echo 'first_time' === $intro_visibility ? '1' : '0'; ?>">
 					<div class="awbf-start-intros">
@@ -338,13 +343,14 @@ final class AWBF_Shortcodes {
 	public static function render_sessions( $atts = array() ): string {
 		$atts = shortcode_atts(
 			array(
-				'heading'         => __( 'Choose your session', 'amelia-wc-booking-flow' ),
-				'intro_heading'   => __( 'Your intro offers', 'amelia-wc-booking-flow' ),
-				'intro_eyebrow'   => __( 'BECAUSE IT IS YOUR FIRST VISIT', 'amelia-wc-booking-flow' ),
-				'catalog_heading' => __( 'Or choose any session', 'amelia-wc-booking-flow' ),
-				'show_intros'     => 'default', // default | on | off
-				'review_quote'    => '',
-				'review_author'   => '',
+				'heading'            => __( 'Choose your session', 'amelia-wc-booking-flow' ),
+				'intro_heading'      => __( 'Your intro offers', 'amelia-wc-booking-flow' ),
+				'intro_eyebrow'      => __( 'BECAUSE IT IS YOUR FIRST VISIT', 'amelia-wc-booking-flow' ),
+				'catalog_heading'    => __( 'Or choose any session', 'amelia-wc-booking-flow' ),
+				'show_intros'        => 'default', // default | on | off
+				'exclude_categories' => '',
+				'review_quote'       => '',
+				'review_author'      => '',
 			),
 			is_array( $atts ) ? $atts : array(),
 			'awbf_sessions'
@@ -362,6 +368,7 @@ final class AWBF_Shortcodes {
 			data-intro-eyebrow="<?php echo esc_attr( (string) $atts['intro_eyebrow'] ); ?>"
 			data-catalog-heading="<?php echo esc_attr( (string) $atts['catalog_heading'] ); ?>"
 			data-show-intros="<?php echo esc_attr( (string) $atts['show_intros'] ); ?>"
+			data-exclude-categories="<?php echo esc_attr( (string) $atts['exclude_categories'] ); ?>"
 			data-review-quote="<?php echo esc_attr( (string) $atts['review_quote'] ); ?>"
 			data-review-author="<?php echo esc_attr( (string) $atts['review_author'] ); ?>">
 			<div class="awbf-loading"><?php esc_html_e( 'Loading available sessions…', 'amelia-wc-booking-flow' ); ?></div>

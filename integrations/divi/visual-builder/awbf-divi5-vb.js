@@ -66,7 +66,11 @@
 	}
 
 	function getData() {
-		return window.awbfDivi5Data || { services: [{ value: '0', label: 'None' }], packages: [{ value: '0', label: 'None' }] };
+		return window.awbfDivi5Data || {
+			services: [{ value: '0', label: 'None' }],
+			packages: [{ value: '0', label: 'None' }],
+			categoriesHelp: 'Comma-separated Amelia category IDs to hide from "Or choose any session".',
+		};
 	}
 
 	// 1. Booking Flow — Start / Login
@@ -121,7 +125,9 @@
 						h(FieldContainer, { attrName: 'subheading.innerContent', label: 'Subheading' }, h(TextContainer, { name: 'subheading.innerContent' })),
 						h(FieldContainer, { attrName: 'button_text.innerContent', label: 'Button Text' }, h(TextContainer, { name: 'button_text.innerContent', placeholder: 'Continue or Pick my time' })),
 						h(FieldContainer, { attrName: 'show_summary.innerContent', label: 'Show Offer Summary Header' }, h(Toggle, { name: 'show_summary.innerContent' })),
-						h(FieldContainer, { attrName: 'in_popup.innerContent', label: 'Inside Divi Popup' }, h(Toggle, { name: 'in_popup.innerContent' }))
+						h(FieldContainer, { attrName: 'in_popup.innerContent', label: 'Inside Divi Popup' }, h(Toggle, { name: 'in_popup.innerContent' })),
+						h(FieldContainer, { attrName: 'intro_eyebrow.innerContent', label: 'Intro Card Eyebrow', defaultAttr: def.intro_eyebrow && def.intro_eyebrow.innerContent }, h(TextContainer, { name: 'intro_eyebrow.innerContent', placeholder: 'First Visit?' })),
+						h(FieldContainer, { attrName: 'intro_heading.innerContent', label: 'Intro Card Heading', defaultAttr: def.intro_heading && def.intro_heading.innerContent }, h(TextContainer, { name: 'intro_heading.innerContent', placeholder: 'Your intro offers are waiting on the next step.' }))
 					)
 				);
 			},
@@ -161,6 +167,7 @@
 		},
 		settings: {
 			content: function () {
+				const d = getData();
 				return h(
 					React.Fragment,
 					null,
@@ -178,8 +185,9 @@
 								{ value: 'off', label: 'Hide on This Page' },
 							],
 						})),
-						h(FieldContainer, { attrName: 'review_quote.innerContent', label: 'Review Quote Override' }, h(TextContainer, { name: 'review_quote.innerContent' })),
-						h(FieldContainer, { attrName: 'review_author.innerContent', label: 'Review Author Override' }, h(TextContainer, { name: 'review_author.innerContent' }))
+						h(FieldContainer, { attrName: 'exclude_categories.innerContent', label: 'Exclude Categories (IDs)', description: d.categoriesHelp }, h(TextContainer, { name: 'exclude_categories.innerContent', placeholder: 'e.g. 10' })),
+						h(FieldContainer, { attrName: 'review_quote.innerContent', label: 'Review Quote (Right Panel)' }, h(TextContainer, { name: 'review_quote.innerContent' })),
+						h(FieldContainer, { attrName: 'review_author.innerContent', label: 'Review Author (Right Panel)' }, h(TextContainer, { name: 'review_author.innerContent' }))
 					)
 				);
 			},
@@ -226,8 +234,8 @@
 						GroupContainer,
 						{ id: 'mainContent', title: 'Pick a Time Settings' },
 						h(FieldContainer, { attrName: 'heading.innerContent', label: 'Heading' }, h(TextContainer, { name: 'heading.innerContent', placeholder: 'Pick a time.' })),
-						h(FieldContainer, { attrName: 'review_quote.innerContent', label: 'Review Quote Override' }, h(TextContainer, { name: 'review_quote.innerContent' })),
-						h(FieldContainer, { attrName: 'review_author.innerContent', label: 'Review Author Override' }, h(TextContainer, { name: 'review_author.innerContent' }))
+						h(FieldContainer, { attrName: 'review_quote.innerContent', label: 'Review Quote (Right Panel)' }, h(TextContainer, { name: 'review_quote.innerContent' })),
+						h(FieldContainer, { attrName: 'review_author.innerContent', label: 'Review Author (Right Panel)' }, h(TextContainer, { name: 'review_author.innerContent' }))
 					)
 				);
 			},

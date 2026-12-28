@@ -35,16 +35,9 @@ final class AWBF_Settings {
 			'intro_category_id'             => 0,
 			'intro_visibility'              => 'first_time', // first_time | everyone | off
 			'intro_compare_map'             => array(),      // [ intro_service_id => regular_service_id ]
-			'start_intro_eyebrow'           => __( 'FIRST VISIT?', 'amelia-wc-booking-flow' ),
-			'start_intro_heading'           => __( 'Your intro offers are waiting on the next step.', 'amelia-wc-booking-flow' ),
 
-			// Sessions & packs.
-			'excluded_category_ids'         => array(),
+			// Sessions & time defaults.
 			'enable_packs'                  => 1,
-			'review_quote'                  => '',
-			'review_author'                 => '',
-
-			// Time screen.
 			'timezone_label'                => '',
 
 			// Auth / OTP / Guest mode.
@@ -154,21 +147,6 @@ final class AWBF_Settings {
 	}
 
 	/**
-	 * Eyebrow label above the Step 1 intro offers preview card.
-	 */
-	public static function start_intro_eyebrow(): string {
-		return trim( (string) self::get( 'start_intro_eyebrow', __( 'FIRST VISIT?', 'amelia-wc-booking-flow' ) ) );
-	}
-
-	/**
-	 * Heading text inside the Step 1 intro offers preview card.
-	 */
-	public static function start_intro_heading(): string {
-		$text = trim( (string) self::get( 'start_intro_heading', '' ) );
-		return '' !== $text ? $text : __( 'Your intro offers are waiting on the next step.', 'amelia-wc-booking-flow' );
-	}
-
-	/**
 	 * Map of intro service ID => regular comparison service ID.
 	 *
 	 * @return array<int,int>
@@ -188,21 +166,6 @@ final class AWBF_Settings {
 			}
 		}
 		return $map;
-	}
-
-	/**
-	 * Category IDs excluded from "Or choose any session".
-	 *
-	 * @return int[]
-	 */
-	public static function excluded_category_ids(): array {
-		$raw = self::get( 'excluded_category_ids', array() );
-		if ( ! is_array( $raw ) ) {
-			return array();
-		}
-
-		$ids = array_values( array_unique( array_filter( array_map( 'intval', $raw ), static fn( int $id ): bool => $id > 0 ) ) );
-		return $ids;
 	}
 
 	/**

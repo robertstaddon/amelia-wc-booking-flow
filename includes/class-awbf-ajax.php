@@ -226,9 +226,21 @@ final class AWBF_Ajax {
 		$services        = AWBF_Amelia::get_services( false );
 		$packages        = AWBF_Settings::packs_enabled() ? AWBF_Amelia::get_packages( false ) : array();
 		$intro_cat_id    = AWBF_Settings::intro_category_id();
-		$excluded_ids    = AWBF_Settings::excluded_category_ids();
 		$compare_map     = AWBF_Settings::intro_compare_map();
 		$eligible_intros = AWBF_Offers::is_current_user_eligible();
+
+		// Excluded category IDs passed from the [awbf_sessions] shortcode or Divi 5 module.
+		$excluded_raw = isset( $_REQUEST['exclude_categories'] ) ? sanitize_text_field( wp_unslash( (string) $_REQUEST['exclude_categories'] ) ) : '';
+		$excluded_ids = array();
+		if ( '' !== $excluded_raw ) {
+			foreach ( explode( ',', $excluded_raw ) as $part ) {
+				$cid = absint( trim( $part ) );
+				if ( $cid > 0 ) {
+					$excluded_ids[] = $cid;
+				}
+			}
+			$excluded_ids = array_values( array_unique( $excluded_ids ) );
+		}
 
 		// Intro offers list (max 6 visible services from configured category; empty if none selected or ineligible).
 		$intro_offers = array();
@@ -295,8 +307,6 @@ final class AWBF_Ajax {
 				'currencyCode'     => function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'USD',
 				'timezone'         => wp_timezone_string(),
 				'timezoneLabel'    => AWBF_Settings::timezone_label(),
-				'reviewQuote'      => (string) AWBF_Settings::get( 'review_quote', '' ),
-				'reviewAuthor'     => (string) AWBF_Settings::get( 'review_author', '' ),
 				'ameliaApiUrl'     => admin_url( 'admin-ajax.php?action=wpamelia_api' ),
 				'checkoutUrl'      => function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : '',
 			)

@@ -126,6 +126,24 @@
         }
       }
     },
+    "exclude_categories": {
+      "type": "object",
+      "default": { "innerContent": { "desktop": { "value": "" } } },
+      "settings": {
+        "innerContent": {
+          "groupType": "group-item",
+          "item": {
+            "groupName": "mainContent",
+            "priority": 32,
+            "render": true,
+            "attrName": "exclude_categories.innerContent",
+            "label": "Exclude Categories (IDs)",
+            "description": "Comma-separated Amelia category IDs to hide from 'Or choose any session' (Intro Offers category is always excluded).",
+            "component": { "name": "divi/text", "type": "field" }
+          }
+        }
+      }
+    },
     "review_quote": {
       "type": "object",
       "default": { "innerContent": { "desktop": { "value": "" } } },
@@ -137,8 +155,8 @@
             "priority": 35,
             "render": true,
             "attrName": "review_quote.innerContent",
-            "label": "Review Quote Override",
-            "description": "Leave blank to use plugin settings.",
+            "label": "Review Quote (Right Panel)",
+            "description": "Optional testimonial displayed beneath the sticky summary card.",
             "component": { "name": "divi/text", "type": "field" }
           }
         }
@@ -155,7 +173,7 @@
             "priority": 40,
             "render": true,
             "attrName": "review_author.innerContent",
-            "label": "Review Author Override",
+            "label": "Review Author (Right Panel)",
             "component": { "name": "divi/text", "type": "field" }
           }
         }
