@@ -39,7 +39,8 @@ final class AWBF_Divi5 {
 
 		add_action( 'divi_module_library_modules_dependency_tree', array( __CLASS__, 'register_dependencies' ) );
 		add_action( 'divi_visual_builder_assets_before_enqueue_scripts', array( __CLASS__, 'enqueue_vb_assets' ) );
-		add_action( 'et_fb_framework_loaded', array( __CLASS__, 'print_vb_inline_data' ) );
+		add_action( 'wp_head', array( __CLASS__, 'print_vb_inline_data' ), 1 );
+		add_action( 'et_fb_framework_loaded', array( __CLASS__, 'print_vb_inline_data' ), 1 );
 	}
 
 	/**
@@ -83,35 +84,33 @@ final class AWBF_Divi5 {
 	}
 
 	/**
-	 * Provide live Amelia services, packages, and categories to Divi 5 Visual Builder.
+	 * Provide live Amelia services, packages, categories, and full module.json metadata to Divi 5 Visual Builder.
 	 */
 	public static function print_vb_inline_data(): void {
-		if ( ! function_exists( 'et_core_is_fb_enabled' ) || ! et_core_is_fb_enabled() ) {
+		static $printed = false;
+		if ( $printed || ! function_exists( 'et_core_is_fb_enabled' ) || ! et_core_is_fb_enabled() ) {
 			return;
 		}
+		$printed = true;
 
 		$services_opts = array(
-			array(
-				'value' => '0',
+			'0' => array(
 				'label' => __( 'None (General Start / Dynamic Popup)', 'amelia-wc-booking-flow' ),
 			),
 		);
 		foreach ( AWBF_Amelia::get_services( false ) as $svc ) {
-			$services_opts[] = array(
-				'value' => (string) $svc['id'],
+			$services_opts[ (string) $svc['id'] ] = array(
 				'label' => $svc['name'] . ' (ID: ' . $svc['id'] . ')',
 			);
 		}
 
 		$packages_opts = array(
-			array(
-				'value' => '0',
+			'0' => array(
 				'label' => __( 'None', 'amelia-wc-booking-flow' ),
 			),
 		);
 		foreach ( AWBF_Amelia::get_packages( false ) as $pkg ) {
-			$packages_opts[] = array(
-				'value' => (string) $pkg['id'],
+			$packages_opts[ (string) $pkg['id'] ] = array(
 				'label' => $pkg['name'] . ' (ID: ' . $pkg['id'] . ')',
 			);
 		}
@@ -121,9 +120,21 @@ final class AWBF_Divi5 {
 			$cat_labels[] = $cat['name'] . ' (' . $cat['id'] . ')';
 		}
 
+		$metadata = array();
+		foreach ( array( 'start', 'sessions', 'time' ) as $slug ) {
+			$json_path = AWBF_PLUGIN_DIR . 'integrations/divi/modules/' . $slug . '/module.json';
+			if ( is_readable( $json_path ) ) {
+				$decoded = json_decode( (string) file_get_contents( $json_path ), true );
+				if ( is_array( $decoded ) ) {
+					$metadata[ $slug ] = $decoded;
+				}
+			}
+		}
+
 		$data = array(
 			'services'       => $services_opts,
 			'packages'       => $packages_opts,
+			'metadata'       => $metadata,
 			'categoriesHelp' => array() !== $cat_labels
 				? sprintf(
 					/* translators: %s: comma-separated list of Amelia categories and IDs */

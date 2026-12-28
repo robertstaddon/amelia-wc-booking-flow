@@ -116,10 +116,10 @@
               "name": "divi/select",
               "type": "field",
               "props": {
-                "options": [
-                  { "value": "default", "label": "Use Plugin Settings" },
-                  { "value": "off", "label": "Hide on This Page" }
-                ]
+                "options": {
+                  "default": { "label": "Use Plugin Settings" },
+                  "off": { "label": "Hide on This Page" }
+                }
               }
             }
           }
