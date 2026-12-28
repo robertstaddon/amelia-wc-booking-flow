@@ -231,6 +231,11 @@ final class AWBF_Divi5 {
 							),
 						)
 					),
+					$elements->style( array( 'attrName' => 'headingStyle' ) ),
+					$elements->style( array( 'attrName' => 'subheadingStyle' ) ),
+					$elements->style( array( 'attrName' => 'eyebrowStyle' ) ),
+					$elements->style( array( 'attrName' => 'bodyStyle' ) ),
+					$elements->style( array( 'attrName' => 'buttonStyle' ) ),
 				),
 			)
 		);

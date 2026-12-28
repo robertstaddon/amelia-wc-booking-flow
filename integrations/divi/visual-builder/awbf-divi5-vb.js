@@ -91,7 +91,12 @@
 						disabledModuleVisibility: props.settings && props.settings.disabledModuleVisibility,
 					},
 				},
-			})
+			}),
+			props.elements.style({ attrName: 'headingStyle' }),
+			props.elements.style({ attrName: 'subheadingStyle' }),
+			props.elements.style({ attrName: 'eyebrowStyle' }),
+			props.elements.style({ attrName: 'bodyStyle' }),
+			props.elements.style({ attrName: 'buttonStyle' })
 		);
 	}
 
@@ -115,27 +120,27 @@
 		);
 	}
 
-	function previewBox(title, subtitle) {
+	function previewBox(title, subtitle, buttonLabel) {
 		return h(
 			'div',
-			{
-				style: {
-					padding: '28px 24px',
-					border: '1px dashed #c9c1b4',
-					borderRadius: '6px',
-					background: '#faf8f5',
-					textAlign: 'center',
-					color: '#1f1b18',
-					fontFamily: 'Lato, sans-serif',
-				},
-			},
-			h('div', { style: { fontSize: '12px', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#680c0c', fontWeight: 700, marginBottom: '6px' } }, 'AMELIA BOOKING FLOW'),
-			h('div', { style: { fontSize: '20px', fontFamily: 'Unna, Georgia, serif', marginBottom: '6px' } }, title),
-			h('div', { style: { fontSize: '13px', color: '#665e57' } }, subtitle)
+			{ className: 'awbf-app awbf-vb-preview' },
+			h('style', null,
+				'.awbf-vb-preview{padding:28px 24px;border:1px dashed #c9c1b4;border-radius:6px;background:#faf8f5;text-align:center;color:#1f1b18;font-family:var(--gcid-body-font,Lato,sans-serif);}' +
+				'.awbf-vb-preview .awbf-eyebrow{font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--gcid-primary-color,#680c0c);font-weight:700;margin:0 0 6px;}' +
+				'.awbf-vb-preview .awbf-heading{font-size:26px;font-family:var(--gcid-heading-font,Unna,Georgia,serif);font-weight:400;margin:0 0 6px;color:#1f1b18;}' +
+				'.awbf-vb-preview .awbf-section-title{font-size:16px;font-family:var(--gcid-heading-font,Unna,Georgia,serif);font-weight:400;margin:0 0 6px;color:#1f1b18;}' +
+				'.awbf-vb-preview .awbf-subheading{font-size:14px;color:#665e57;margin:0 0 14px;}' +
+				'.awbf-vb-preview .awbf-btn--primary{display:inline-block;padding:9px 18px;border-radius:6px;background:var(--gcid-primary-color,#680c0c);color:#ffffff;font-size:13px;font-weight:600;border:1px solid transparent;}'
+			),
+			h('p', { className: 'awbf-eyebrow' }, 'AMELIA BOOKING FLOW'),
+			h('h2', { className: 'awbf-heading' }, title),
+			h('p', { className: 'awbf-section-title' }, 'Sample Section / Card Title'),
+			h('p', { className: 'awbf-subheading' }, subtitle),
+			h('span', { className: 'awbf-btn awbf-btn--primary' }, buttonLabel || 'Continue')
 		);
 	}
 
-	function renderEdit(props, className, title, subtitle) {
+	function renderEdit(props, className, title, subtitle, buttonLabel) {
 		const styleEls = (props.elements && typeof props.elements.styleComponents === 'function')
 			? props.elements.styleComponents({ attrName: 'module' })
 			: null;
@@ -159,7 +164,7 @@
 				React.Fragment,
 				null,
 				styleEls,
-				previewBox(title, subtitle)
+				previewBox(title, subtitle, buttonLabel)
 			)
 		);
 	}
