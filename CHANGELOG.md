@@ -2,6 +2,11 @@
 
 All notable changes to **Amelia WooCommerce Booking Flow** are documented in this file.
 
+## 1.0.13 — 2026-12-29
+
+### Improved
+- Displayed grayed-out default placeholder text inside all text fields across all three Divi 5 Visual Builder modules (`Start / Login`, `Choose Session`, and `Pick a Time`) using Divi 5's `defaultValue` + `showPlaceholderOnEmpty` props so editors can see the active default copy before overriding it.
+
 ## 1.0.12 — 2026-12-29
 
 ### Improved

@@ -19,6 +19,18 @@
 	const ToggleField = fieldLib.ToggleContainer || fieldLib.Toggle;
 	const CheckboxesField = fieldLib.CheckboxesContainer || fieldLib.Checkboxes;
 
+	function PlaceholderTextField(props) {
+		const fallback = props.placeholderText || props.defaultValue || '';
+		return h(
+			TextField,
+			Object.assign({}, props, {
+				defaultValue: fallback,
+				showPlaceholderOnEmpty: true,
+			})
+		);
+	}
+	PlaceholderTextField.fieldName = 'divi/text';
+
 	function normalizeCheckboxValue(val) {
 		if (Array.isArray(val)) {
 			return val.map(function (v) { return String(v).trim(); }).filter(Boolean);
@@ -264,13 +276,13 @@
 							{ id: 'mainContent', title: 'Start / Login Settings' },
 							h(FieldContainer, { attrName: 'service_id.innerContent', label: 'Pre-selected Amelia Service', defaultAttr: def.service_id && def.service_id.innerContent }, h(SelectField, { name: 'service_id.innerContent', options: d.services })),
 							h(FieldContainer, { attrName: 'package_id.innerContent', label: 'Pre-selected Amelia Package', defaultAttr: def.package_id && def.package_id.innerContent }, h(SelectField, { name: 'package_id.innerContent', options: d.packages })),
-							h(FieldContainer, { attrName: 'heading.innerContent', label: 'Heading' }, h(TextField, { name: 'heading.innerContent', placeholder: "Let's get you booked." })),
-							h(FieldContainer, { attrName: 'subheading.innerContent', label: 'Subheading' }, h(TextField, { name: 'subheading.innerContent' })),
-							h(FieldContainer, { attrName: 'button_text.innerContent', label: 'Button Text' }, h(TextField, { name: 'button_text.innerContent', placeholder: 'Continue or Pick my time' })),
+							h(FieldContainer, { attrName: 'heading.innerContent', label: 'Heading' }, h(PlaceholderTextField, { name: 'heading.innerContent', placeholderText: "Let's get you booked." })),
+							h(FieldContainer, { attrName: 'subheading.innerContent', label: 'Subheading' }, h(PlaceholderTextField, { name: 'subheading.innerContent', placeholderText: 'Start with your name and email. We use them to hold your spot and send your confirmation.' })),
+							h(FieldContainer, { attrName: 'button_text.innerContent', label: 'Button Text' }, h(PlaceholderTextField, { name: 'button_text.innerContent', placeholderText: 'Continue' })),
 							h(FieldContainer, { attrName: 'show_summary.innerContent', label: 'Show Offer Summary Header' }, h(ToggleField, { name: 'show_summary.innerContent' })),
 							h(FieldContainer, { attrName: 'in_popup.innerContent', label: 'Inside Divi Popup' }, h(ToggleField, { name: 'in_popup.innerContent' })),
-							h(FieldContainer, { attrName: 'intro_eyebrow.innerContent', label: 'Intro Card Eyebrow', defaultAttr: def.intro_eyebrow && def.intro_eyebrow.innerContent }, h(TextField, { name: 'intro_eyebrow.innerContent', placeholder: 'First Visit?' })),
-							h(FieldContainer, { attrName: 'intro_heading.innerContent', label: 'Intro Card Heading', defaultAttr: def.intro_heading && def.intro_heading.innerContent }, h(TextField, { name: 'intro_heading.innerContent', placeholder: 'Your intro offers are waiting on the next step.' }))
+							h(FieldContainer, { attrName: 'intro_eyebrow.innerContent', label: 'Intro Card Eyebrow', defaultAttr: def.intro_eyebrow && def.intro_eyebrow.innerContent }, h(PlaceholderTextField, { name: 'intro_eyebrow.innerContent', placeholderText: 'First Visit?' })),
+							h(FieldContainer, { attrName: 'intro_heading.innerContent', label: 'Intro Card Heading', defaultAttr: def.intro_heading && def.intro_heading.innerContent }, h(PlaceholderTextField, { name: 'intro_heading.innerContent', placeholderText: 'Your intro offers are waiting on the next step.' }))
 						)
 					);
 				},
@@ -305,10 +317,10 @@
 						h(
 							GroupContainer,
 							{ id: 'mainContent', title: 'Choose Session Settings' },
-							h(FieldContainer, { attrName: 'heading.innerContent', label: 'Heading' }, h(TextField, { name: 'heading.innerContent', placeholder: 'Choose your session' })),
-							h(FieldContainer, { attrName: 'intro_eyebrow.innerContent', label: 'Intro Offers Eyebrow' }, h(TextField, { name: 'intro_eyebrow.innerContent' })),
-							h(FieldContainer, { attrName: 'intro_heading.innerContent', label: 'Intro Offers Heading' }, h(TextField, { name: 'intro_heading.innerContent' })),
-							h(FieldContainer, { attrName: 'catalog_heading.innerContent', label: 'Catalog Heading' }, h(TextField, { name: 'catalog_heading.innerContent' })),
+							h(FieldContainer, { attrName: 'heading.innerContent', label: 'Heading' }, h(PlaceholderTextField, { name: 'heading.innerContent', placeholderText: 'Choose your session' })),
+							h(FieldContainer, { attrName: 'intro_eyebrow.innerContent', label: 'Intro Offers Eyebrow' }, h(PlaceholderTextField, { name: 'intro_eyebrow.innerContent', placeholderText: 'BECAUSE IT IS YOUR FIRST VISIT' })),
+							h(FieldContainer, { attrName: 'intro_heading.innerContent', label: 'Intro Offers Heading' }, h(PlaceholderTextField, { name: 'intro_heading.innerContent', placeholderText: 'Your intro offers' })),
+							h(FieldContainer, { attrName: 'catalog_heading.innerContent', label: 'Catalog Heading' }, h(PlaceholderTextField, { name: 'catalog_heading.innerContent', placeholderText: 'Or choose any session' })),
 							h(FieldContainer, { attrName: 'show_intros.innerContent', label: 'Intro Offers Row' }, h(SelectField, {
 								name: 'show_intros.innerContent',
 								options: {
@@ -317,8 +329,8 @@
 								},
 							})),
 							h(FieldContainer, { attrName: 'exclude_categories.innerContent', label: 'Exclude Categories', description: d.categoriesHelp }, h(CategoryCheckboxesField, { name: 'exclude_categories.innerContent', options: d.categories || [] })),
-							h(FieldContainer, { attrName: 'review_quote.innerContent', label: 'Review Quote (Right Panel)' }, h(TextField, { name: 'review_quote.innerContent' })),
-							h(FieldContainer, { attrName: 'review_author.innerContent', label: 'Review Author (Right Panel)' }, h(TextField, { name: 'review_author.innerContent' }))
+							h(FieldContainer, { attrName: 'review_quote.innerContent', label: 'Review Quote (Right Panel)' }, h(PlaceholderTextField, { name: 'review_quote.innerContent', placeholderText: 'Optional customer quote shown below summary' })),
+							h(FieldContainer, { attrName: 'review_author.innerContent', label: 'Review Author (Right Panel)' }, h(PlaceholderTextField, { name: 'review_author.innerContent', placeholderText: 'e.g. Kristine V. · Google review' }))
 						)
 					);
 				},
@@ -352,9 +364,9 @@
 						h(
 							GroupContainer,
 							{ id: 'mainContent', title: 'Pick a Time Settings' },
-							h(FieldContainer, { attrName: 'heading.innerContent', label: 'Heading' }, h(TextField, { name: 'heading.innerContent', placeholder: 'Pick a time.' })),
-							h(FieldContainer, { attrName: 'review_quote.innerContent', label: 'Review Quote (Right Panel)' }, h(TextField, { name: 'review_quote.innerContent' })),
-							h(FieldContainer, { attrName: 'review_author.innerContent', label: 'Review Author (Right Panel)' }, h(TextField, { name: 'review_author.innerContent' }))
+							h(FieldContainer, { attrName: 'heading.innerContent', label: 'Heading' }, h(PlaceholderTextField, { name: 'heading.innerContent', placeholderText: 'Pick a time.' })),
+							h(FieldContainer, { attrName: 'review_quote.innerContent', label: 'Review Quote (Right Panel)' }, h(PlaceholderTextField, { name: 'review_quote.innerContent', placeholderText: 'Optional customer quote shown below summary' })),
+							h(FieldContainer, { attrName: 'review_author.innerContent', label: 'Review Author (Right Panel)' }, h(PlaceholderTextField, { name: 'review_author.innerContent', placeholderText: 'e.g. Kristine V. · Google review' }))
 						)
 					);
 				},
