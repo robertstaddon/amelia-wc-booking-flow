@@ -2,6 +2,11 @@
 
 All notable changes to **Amelia WooCommerce Booking Flow** are documented in this file.
 
+## 1.0.11 — 2026-12-29
+
+### Improved
+- Refined the "Your Session" sidebar card typography and spacing on Step 2 (`/choose-session/`) and Step 3 (`/pick-a-time/`): enlarged the session title (`1.75rem`, `line-height: 1.18`), tightened spacing between the `YOUR SESSION` eyebrow, title, and description, and reset Divi's default `<p>`/`<h3>` bottom padding inside the summary card.
+
 ## 1.0.10 — 2026-12-28
 
 ### Fixed
