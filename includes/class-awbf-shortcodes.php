@@ -314,16 +314,33 @@ final class AWBF_Shortcodes {
 						<?php endif; ?>
 						<h3 class="awbf-start-intros__title"><?php echo esc_html( $card_h ); ?></h3>
 						<ul class="awbf-start-intros__list">
-							<?php foreach ( $start_intros as $isvc ) : ?>
-								<?php
+							<?php
+							$all_services_map = AWBF_Amelia::get_services( true );
+							foreach ( $start_intros as $isvc ) :
 								$price_num = (float) $isvc['price'];
 								$price_str = ( floor( $price_num ) === $price_num )
 									? number_format( $price_num, 0 )
 									: number_format( $price_num, 2 );
+
+								$compare_str = '';
+								$reg_id      = AWBF_Offers::paired_regular_service_id( (int) $isvc['id'] );
+								if ( $reg_id > 0 && isset( $all_services_map[ $reg_id ] ) ) {
+									$reg_num = (float) $all_services_map[ $reg_id ]['price'];
+									if ( $reg_num > $price_num ) {
+										$compare_str = $currency_symbol . ( ( floor( $reg_num ) === $reg_num )
+											? number_format( $reg_num, 0 )
+											: number_format( $reg_num, 2 ) );
+									}
+								}
 								?>
 								<li class="awbf-start-intros__item">
 									<span class="awbf-start-intros__name"><?php echo esc_html( (string) $isvc['name'] ); ?></span>
-									<span class="awbf-start-intros__price"><?php echo esc_html( $currency_symbol . $price_str ); ?></span>
+									<span class="awbf-start-intros__price">
+										<?php if ( '' !== $compare_str ) : ?>
+											<span class="awbf-price-compare"><?php echo esc_html( $compare_str ); ?></span>
+										<?php endif; ?>
+										<?php echo esc_html( $currency_symbol . $price_str ); ?>
+									</span>
 								</li>
 							<?php endforeach; ?>
 						</ul>

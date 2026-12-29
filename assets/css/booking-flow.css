@@ -249,9 +249,10 @@
 }
 
 .awbf-start--with-intros {
-	max-width: 960px;
+	width: 100%;
+	max-width: none;
 	display: grid;
-	grid-template-columns: minmax(0, 480px) minmax(260px, 340px);
+	grid-template-columns: minmax(0, 500px) minmax(280px, 360px);
 	justify-content: space-between;
 	align-items: start;
 	gap: 2rem clamp(2rem, 5vw, 4.5rem);
