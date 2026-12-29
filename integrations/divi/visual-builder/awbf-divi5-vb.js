@@ -13,10 +13,17 @@
 	}
 
 	const h = React.createElement;
-	const { ModuleContainer, StyleContainer, elementClassnames, GroupContainer, FieldContainer } = diviMod;
+	const { ModuleContainer, ModuleGroups, StyleContainer, elementClassnames, GroupContainer, FieldContainer } = diviMod;
 	const SelectField = fieldLib.SelectContainer || fieldLib.Select;
 	const TextField = fieldLib.TextContainer || fieldLib.Text;
 	const ToggleField = fieldLib.ToggleContainer || fieldLib.Toggle;
+
+	function renderAutoGroups(props) {
+		if (!ModuleGroups || !props || !props.groupConfiguration) {
+			return null;
+		}
+		return h(ModuleGroups, { groups: props.groupConfiguration });
+	}
 
 	function getData() {
 		let d = window.awbfDivi5Data;
@@ -212,6 +219,8 @@
 						)
 					);
 				},
+				design: renderAutoGroups,
+				advanced: renderAutoGroups,
 			},
 		};
 
@@ -258,6 +267,8 @@
 						)
 					);
 				},
+				design: renderAutoGroups,
+				advanced: renderAutoGroups,
 			},
 		};
 
@@ -292,6 +303,8 @@
 						)
 					);
 				},
+				design: renderAutoGroups,
+				advanced: renderAutoGroups,
 			},
 		};
 
