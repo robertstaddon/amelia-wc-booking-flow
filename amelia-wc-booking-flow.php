@@ -3,7 +3,7 @@
  * Plugin Name:       Amelia WooCommerce Booking Flow
  * Plugin URI:        https://github.com/robertstaddon/amelia-wc-booking-flow
  * Description:       Modular custom booking flow for Amelia Booking and WooCommerce Checkout with passwordless email OTP login, intro offers, session packs, multi-slot package scheduling, native Block Checkout enhancements, and optional Divi 5 modules.
- * Version:           1.0.9
+ * Version:           1.0.10
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Abundant Designs
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AWBF_VERSION', '1.0.9' );
+define( 'AWBF_VERSION', '1.0.10' );
 define( 'AWBF_PLUGIN_FILE', __FILE__ );
 define( 'AWBF_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AWBF_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

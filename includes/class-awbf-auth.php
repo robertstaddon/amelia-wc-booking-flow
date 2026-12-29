@@ -50,7 +50,10 @@ final class AWBF_Auth {
 	 */
 	public static function is_privileged_user( \WP_User $user ): bool {
 		$elevated_caps = array(
-			'amelia_read_appointments',
+			'amelia_read_others_appointments',
+			'amelia_read_others_customers',
+			'amelia_read_customers',
+			'amelia_write_appointments',
 			'amelia_read_settings',
 			'edit_posts',
 			'manage_woocommerce',
@@ -65,7 +68,7 @@ final class AWBF_Auth {
 			}
 		}
 
-		$allowed_roles = (array) apply_filters( 'awbf_otp_allowed_roles', array( 'customer', 'subscriber' ) );
+		$allowed_roles = (array) apply_filters( 'awbf_otp_allowed_roles', array( 'customer', 'subscriber', 'wpamelia-customer' ) );
 		foreach ( (array) $user->roles as $role ) {
 			if ( ! in_array( $role, $allowed_roles, true ) ) {
 				return true;
