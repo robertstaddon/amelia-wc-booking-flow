@@ -17,6 +17,60 @@
 	const SelectField = fieldLib.SelectContainer || fieldLib.Select;
 	const TextField = fieldLib.TextContainer || fieldLib.Text;
 	const ToggleField = fieldLib.ToggleContainer || fieldLib.Toggle;
+	const CheckboxesField = fieldLib.CheckboxesContainer || fieldLib.Checkboxes;
+
+	function normalizeCheckboxValue(val) {
+		if (Array.isArray(val)) {
+			return val.map(function (v) { return String(v).trim(); }).filter(Boolean);
+		}
+		if (typeof val === 'string' && val.trim() !== '') {
+			return val.split(',').map(function (v) { return v.trim(); }).filter(Boolean);
+		}
+		return [];
+	}
+
+	function CategoryCheckboxesField(props) {
+		const normalized = normalizeCheckboxValue(props.value);
+		const opts = Array.isArray(props.options) ? props.options : [];
+		if (!opts.length) {
+			return h('p', { style: { margin: '4px 0', fontSize: '12px', opacity: 0.75 } }, 'No Amelia categories found.');
+		}
+		if (CheckboxesField) {
+			return h(
+				CheckboxesField,
+				Object.assign({}, props, {
+					value: normalized,
+					defaultValue: [],
+					options: opts,
+				})
+			);
+		}
+		return h(
+			'div',
+			null,
+			opts.map(function (opt) {
+				const checked = normalized.indexOf(String(opt.value)) !== -1;
+				return h(
+					'label',
+					{ key: opt.value, style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' } },
+					h('input', {
+						type: 'checkbox',
+						checked: checked,
+						onChange: function (e) {
+							const next = e.target.checked
+								? normalized.concat([String(opt.value)])
+								: normalized.filter(function (v) { return v !== String(opt.value); });
+							if (typeof props.onChange === 'function') {
+								props.onChange({ inputValue: next });
+							}
+						},
+					}),
+					opt.label
+				);
+			})
+		);
+	}
+	CategoryCheckboxesField.fieldName = 'divi/checkboxes';
 
 	function renderAutoGroups(props) {
 		if (!ModuleGroups || !props || !props.groupConfiguration) {
@@ -37,8 +91,9 @@
 		return d || {
 			services: { '0': { label: 'None' } },
 			packages: { '0': { label: 'None' } },
+			categories: [],
 			metadata: {},
-			categoriesHelp: 'Comma-separated Amelia category IDs to hide from "Or choose any session".',
+			categoriesHelp: 'Check any Amelia categories to hide from "Or choose any session".',
 		};
 	}
 
@@ -261,7 +316,7 @@
 									off: { label: 'Hide on This Page' },
 								},
 							})),
-							h(FieldContainer, { attrName: 'exclude_categories.innerContent', label: 'Exclude Categories (IDs)', description: d.categoriesHelp }, h(TextField, { name: 'exclude_categories.innerContent', placeholder: 'e.g. 10' })),
+							h(FieldContainer, { attrName: 'exclude_categories.innerContent', label: 'Exclude Categories', description: d.categoriesHelp }, h(CategoryCheckboxesField, { name: 'exclude_categories.innerContent', options: d.categories || [] })),
 							h(FieldContainer, { attrName: 'review_quote.innerContent', label: 'Review Quote (Right Panel)' }, h(TextField, { name: 'review_quote.innerContent' })),
 							h(FieldContainer, { attrName: 'review_author.innerContent', label: 'Review Author (Right Panel)' }, h(TextField, { name: 'review_author.innerContent' }))
 						)

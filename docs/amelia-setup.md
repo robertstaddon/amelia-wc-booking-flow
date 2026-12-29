@@ -15,7 +15,7 @@
    - Pair each intro service with its corresponding regular-price service so the crossed-out regular price (e.g., ~~`$75`~~ `$39`) appears on Step 1, Step 2, and Offer Popups.
    - Copy the generated `#awbf-offer-{ID}` anchor or direct `?awbf_service={ID}` link for homepage cards, emails, or ads.
 5. If **Intro Offers Category** is left unset (`— None —`), no intro offers section is rendered on Step 1 or Step 2.
-6. To hide additional internal or marketing categories (e.g., `Marketing (Hidden)`) from *"Or choose any session"*, enter their comma-separated Amelia category IDs in the **Exclude Categories (IDs)** setting on the **Booking Flow — Choose Session** Divi 5 module (or `exclude_categories="10"` on `[awbf_sessions]`).
+6. To hide additional internal or marketing categories (e.g., `Marketing (Hidden)`) from *"Or choose any session"*, check them under **Exclude Categories** on the **Booking Flow — Choose Session** Divi 5 module (or pass comma-separated IDs via `exclude_categories="10"` on `[awbf_sessions]`).
 
 ### How First-Time Eligibility & Enforcement Works
 When **Who Sees Intro Offers** is set to **First-time guests only**:

@@ -2,6 +2,11 @@
 
 All notable changes to **Amelia WooCommerce Booking Flow** are documented in this file.
 
+## 1.0.12 — 2026-12-29
+
+### Improved
+- Replaced the **Exclude Categories (IDs)** text box in the Divi 5 **Booking Flow — Choose Session** (`awbf/sessions`) module with a native Divi 5 checkbox list of all non-intro Amelia service categories (backwards-compatible with previously saved comma-separated ID strings).
+
 ## 1.0.11 — 2026-12-29
 
 ### Improved

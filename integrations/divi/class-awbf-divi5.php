@@ -115,9 +115,17 @@ final class AWBF_Divi5 {
 			);
 		}
 
-		$cat_labels = array();
+		$intro_cat_id  = AWBF_Settings::intro_category_id();
+		$category_opts = array();
 		foreach ( AWBF_Amelia::get_categories( true ) as $cat ) {
-			$cat_labels[] = $cat['name'] . ' (' . $cat['id'] . ')';
+			$cid = (int) $cat['id'];
+			if ( $cid === $intro_cat_id ) {
+				continue;
+			}
+			$category_opts[] = array(
+				'value' => (string) $cid,
+				'label' => $cat['name'] . ' (ID: ' . $cid . ')',
+			);
 		}
 
 		$metadata = array();
@@ -134,14 +142,9 @@ final class AWBF_Divi5 {
 		$data = array(
 			'services'       => $services_opts,
 			'packages'       => $packages_opts,
+			'categories'     => $category_opts,
 			'metadata'       => $metadata,
-			'categoriesHelp' => array() !== $cat_labels
-				? sprintf(
-					/* translators: %s: comma-separated list of Amelia categories and IDs */
-					__( 'Comma-separated category IDs to hide from "Or choose any session" (Intro Offers category is always excluded). Available: %s', 'amelia-wc-booking-flow' ),
-					implode( ', ', $cat_labels )
-				)
-				: __( 'Comma-separated Amelia category IDs to hide from "Or choose any session".', 'amelia-wc-booking-flow' ),
+			'categoriesHelp' => __( 'Check any Amelia categories to hide from "Or choose any session" (the configured Intro Offers category is always excluded automatically).', 'amelia-wc-booking-flow' ),
 		);
 		?>
 		<script type="text/javascript">
@@ -170,6 +173,24 @@ final class AWBF_Divi5 {
 		$val = $attrs[ $key ]['innerContent']['desktop']['value'];
 		if ( null === $val ) {
 			return $default;
+		}
+
+		if ( is_array( $val ) ) {
+			$parts = array_values(
+				array_filter(
+					array_map(
+						static function ( $item ): string {
+							return trim( (string) $item );
+						},
+						$val
+					),
+					static function ( string $item ): bool {
+						return '' !== $item;
+					}
+				)
+			);
+			$str = implode( ',', $parts );
+			return ( '' === $str && ! $allow_empty ) ? $default : $str;
 		}
 
 		$str = (string) $val;

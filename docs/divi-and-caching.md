@@ -26,7 +26,7 @@ When Divi 5 is active (`et_builder_d5_enabled()`), three native Visual Builder m
   - **Intro Offers Heading** *(default `Your intro offers`)*
   - **Catalog Heading** *(default `Or choose any session`)*
   - **Intro Offers Row** *(`Use Plugin Settings` or `Hide on This Page`)*
-  - **Exclude Categories (IDs)** *(comma-separated Amelia category IDs; the VB field description lists all available categories & IDs live)*
+  - **Exclude Categories** *(checkbox list of all non-intro Amelia service categories to hide from "Or choose any session")*
   - **Review Quote (Right Panel)** & **Review Author (Right Panel)**
 - **Booking Flow — Pick a Time (`awbf/time`):**
   - **Heading** *(default `Pick a time.`)*

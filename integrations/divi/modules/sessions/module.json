@@ -179,7 +179,7 @@
             "default": {
                 "innerContent": {
                     "desktop": {
-                        "value": ""
+                        "value": []
                     }
                 }
             },
@@ -191,10 +191,10 @@
                         "priority": 32,
                         "render": true,
                         "attrName": "exclude_categories.innerContent",
-                        "label": "Exclude Categories (IDs)",
-                        "description": "Comma-separated Amelia category IDs to hide from 'Or choose any session' (Intro Offers category is always excluded).",
+                        "label": "Exclude Categories",
+                        "description": "Check any Amelia categories to hide from 'Or choose any session' (Intro Offers category is always excluded).",
                         "component": {
-                            "name": "divi/text",
+                            "name": "divi/checkboxes",
                             "type": "field"
                         }
                     }
