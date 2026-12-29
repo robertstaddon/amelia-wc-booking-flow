@@ -1,0 +1,65 @@
+# Changelog
+
+All notable changes to **Amelia WooCommerce Booking Flow** are documented in this file.
+
+## 1.0.10 — 2026-12-28
+
+### Fixed
+- Allowed the `wpamelia-customer` role in `AWBF_Auth::is_privileged_user()` (alongside `customer` and `subscriber`) so Amelia customers are never misclassified as staff/admin accounts during OTP login or front-desk Staff User Switching.
+- Replaced `amelia_read_appointments` (which Amelia grants to `wpamelia-customer`) with staff-only Amelia capabilities (`amelia_read_others_appointments`, `amelia_read_others_customers`, `amelia_read_customers`, `amelia_write_appointments`, `amelia_read_settings`).
+
+## 1.0.9 — 2026-12-28
+
+### Improved
+- Added struck-through regular comparison prices next to intro prices in the Step 1 First Visit intro preview card (matching Step 2).
+- Aligned the Step 1 two-column layout (`awbf-start--with-intros`) flush to full container width so the right-side intro card aligns cleanly with the page grid.
+
+## 1.0.8 — 2026-12-28
+
+### Fixed
+- Moved the 5 custom Divi 5 Design tab groups (`Heading Text`, `Sub-Headings Text`, `Eyebrow Text`, `Body Text`, `Primary Button`) under `settings.groups` in all three `module.json` schemas so Divi 5 renders them in the Design tab.
+
+## 1.0.7 — 2026-12-28
+
+### Fixed
+- Wired Divi 5 `ModuleGroups` renderer to `settings.design` and `settings.advanced` in the Visual Builder registration script across all three modules.
+
+## 1.0.6 — 2026-12-28
+
+### Added
+- Added five native Divi 5 Design tab groups (`Heading Text`, `Sub-Headings Text`, `Eyebrow Text`, `Body Text`, `Primary Button`) to all three Divi 5 modules (`awbf/start`, `awbf/sessions`, `awbf/time`).
+
+## 1.0.5 — 2026-12-28
+
+### Fixed
+- Fixed Divi 5 Visual Builder render crash (`Object.keys` on `undefined`) by embedding full `module.json` metadata, `defaultAttrs`, `defaultPrintedStyleAttrs`, `renderers.styles`, and object-map `Select` options in `awbf-divi5-vb.js`.
+
+## 1.0.4 — 2026-12-28
+
+### Fixed
+- Fixed fatal error (`Call to undefined method AWBF_Offers::is_eligible_for_intro_offers()`) when logged-in customers visited the Step 1 Start page; now calls `AWBF_Offers::is_current_user_eligible()`.
+
+## 1.0.3 — 2026-12-28
+
+### Changed
+- Wrapped all three Divi 5 modules in Divi 5's native `Module::render()` + `Style::add()` wrapper so standard Divi Design and Advanced settings apply cleanly on the frontend.
+- Moved per-page display and filtering options (`intro_eyebrow`, `intro_heading`, `exclude_categories`, `review_quote`, `review_author`) off the global **Amelia → Booking Flow** settings screen onto individual shortcodes and Divi 5 modules.
+
+## 1.0.2 — 2026-12-28
+
+### Added
+- Added customizable First Visit intro offers preview card to the right side of `[awbf_start]` for eligible new visitors.
+
+### Fixed
+- Boosted CSS specificity on `.awbf-input`, `.awbf-otp-box`, and `ul.awbf-start-intros__list` so Divi 5's global input/list styles cannot override padding or bullets.
+
+## 1.0.1 — 2026-12-28
+
+### Changed
+- Added `Update URI`, `GitHub Plugin URI`, and `Primary Branch` headers for managed updates.
+- Consolidated WooCommerce Block Checkout birthday collection into the companion **Amelia WooCommerce Customer Link** plugin (`v1.7.0+`) so widget and checkout birthday collection share one settings screen and Mailchimp merge-tag pipeline.
+
+## 1.0.0 — 2026-12-28
+
+### Added
+- Initial release: Step 1 passwordless 6-digit email OTP + password fallback + Staff User Switching (`[awbf_start]`), Step 2 intro offers + expandable categories + inline add-ons & packs (`[awbf_sessions]`), Step 3 live Amelia calendar + Morning/Afternoon/Evening filters + multi-slot package scheduling (`[awbf_time]`), standalone `[awbf_offer_summary]`, server-side Intro Offer enforcement, Mailchimp transactional Step 1 sync & cart `line_total` seeding, and 3 native Divi 5 modules.
