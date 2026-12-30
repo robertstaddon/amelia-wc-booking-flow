@@ -237,9 +237,11 @@
 				html += '</div></section>';
 			}
 
-			// Categories Accordion ("Or choose any session")
+			// Categories Accordion (only show "Or choose any session" subheading when Intro Offers appear above it)
 			html += '<section class="awbf-catalog-section">';
-			html += '<h2 class="awbf-section-title">' + esc(catalogHeading) + '</h2>';
+			if (intros.length > 0 && catalogHeading) {
+				html += '<h2 class="awbf-section-title">' + esc(catalogHeading) + '</h2>';
+			}
 
 			(catalog.categories || []).forEach(function (cat) {
 				const isOpen = Number(openCatId) === Number(cat.id);

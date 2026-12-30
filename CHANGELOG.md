@@ -2,6 +2,11 @@
 
 All notable changes to **Amelia WooCommerce Booking Flow** are documented in this file.
 
+## 1.0.14 — 2026-12-30
+
+### Improved
+- Hidden the "Or choose any session" catalog subheading on Step 2 (`/choose-session/`) whenever no Intro Offers are shown above it (such as for returning customers or when intro offers are disabled).
+
 ## 1.0.13 — 2026-12-29
 
 ### Improved

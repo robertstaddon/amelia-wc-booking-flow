@@ -539,6 +539,10 @@
 	margin-bottom: 2.25rem;
 }
 
+.awbf-heading + .awbf-catalog-section {
+	margin-top: 1.25rem;
+}
+
 .awbf-intro-grid {
 	display: grid;
 	gap: 1rem;
