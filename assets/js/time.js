@@ -166,11 +166,12 @@
 			});
 		}
 
-		function fetchMonthSlots(year, month) {
+		function fetchMonthSlots(year, month, autoAdvanceRemaining) {
 			const svc = activeServiceObj();
 			if (!svc) {
 				return;
 			}
+			const remaining = typeof autoAdvanceRemaining === 'number' ? autoAdvanceRemaining : 0;
 			loadingSlots = true;
 			errorMsg = '';
 			render();
@@ -215,7 +216,6 @@
 			fetch(catalog.ameliaApiUrl + '&call=/slots&' + qs.toString(), { credentials: 'same-origin' })
 				.then(function (r) { return r.json(); })
 				.then(function (json) {
-					loadingSlots = false;
 					const rawSlots = (json && json.data && json.data.slots) ? json.data.slots : {};
 					const normalized = {};
 					Object.keys(rawSlots).forEach(function (ymd) {
@@ -234,6 +234,17 @@
 					slotsByDate = normalized;
 
 					const availDates = Object.keys(slotsByDate).sort();
+					if (availDates.length === 0 && remaining > 0) {
+						const nextMonthDate = new Date(year, month + 1, 1);
+						viewYear = nextMonthDate.getFullYear();
+						viewMonth = nextMonthDate.getMonth();
+						selectedDate = '';
+						selectedTime = '';
+						fetchMonthSlots(viewYear, viewMonth, remaining - 1);
+						return;
+					}
+
+					loadingSlots = false;
 					if (!selectedDate || !slotsByDate[selectedDate]) {
 						selectedDate = availDates[0] || '';
 						selectedTime = '';
@@ -640,7 +651,7 @@
 					viewMonth = next.getMonth();
 					selectedDate = '';
 					selectedTime = '';
-					fetchMonthSlots(viewYear, viewMonth);
+					fetchMonthSlots(viewYear, viewMonth, 0);
 				});
 			});
 
@@ -700,7 +711,7 @@
 			if (packSel) {
 				packSel.addEventListener('change', function () {
 					activePackServiceId = parseInt(packSel.value, 10);
-					fetchMonthSlots(viewYear, viewMonth);
+					fetchMonthSlots(viewYear, viewMonth, 3);
 				});
 			}
 
@@ -717,7 +728,7 @@
 					const eid = parseInt(chk.dataset.toggleExtra, 10);
 					extras[eid] = chk.checked ? 1 : 0;
 					selectedTime = '';
-					fetchMonthSlots(viewYear, viewMonth);
+					fetchMonthSlots(viewYear, viewMonth, 3);
 				});
 			});
 
@@ -726,7 +737,7 @@
 					const delta = parseInt(btn.dataset.personsDelta, 10);
 					persons = Math.max(entity.minCapacity || 1, Math.min(entity.maxCapacity || 1, persons + delta));
 					selectedTime = '';
-					fetchMonthSlots(viewYear, viewMonth);
+					fetchMonthSlots(viewYear, viewMonth, 3);
 				});
 			});
 
@@ -811,7 +822,7 @@
 					persons = Math.max(entity.minCapacity || 1, Math.min(entity.maxCapacity || 1, persons));
 				}
 
-				fetchMonthSlots(viewYear, viewMonth);
+				fetchMonthSlots(viewYear, viewMonth, 3);
 			})
 			.catch(function () {
 				root.innerHTML = '<div class="awbf-error">Unable to load times right now. Please refresh.</div>';

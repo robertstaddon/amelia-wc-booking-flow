@@ -2,6 +2,11 @@
 
 All notable changes to **Amelia WooCommerce Booking Flow** are documented in this file.
 
+## 1.0.18 — 2026-12-31
+
+### Improved
+- Automatically advances Step 3 (`/pick-a-time/`) to the next month with availability (up to 3 months ahead) when the current month has no remaining open slots (e.g., on the last evening of a month), while preserving manual `<` / `>` month browsing.
+
 ## 1.0.17 — 2026-12-31
 
 ### Improved
