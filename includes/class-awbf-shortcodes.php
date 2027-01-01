@@ -473,6 +473,7 @@ final class AWBF_Shortcodes {
 				'step3'         => __( 'Pick a Time', 'amelia-wc-booking-flow' ),
 				'step4'         => __( 'Payment', 'amelia-wc-booking-flow' ),
 				'link_sessions' => 'on',
+				'link_time'     => 'on',
 			),
 			is_array( $atts ) ? $atts : array(),
 			'awbf_steps'
@@ -490,7 +491,9 @@ final class AWBF_Shortcodes {
 
 		$current       = max( 1, min( 4, (int) $atts['current'] ) );
 		$link_sessions = in_array( strtolower( (string) $atts['link_sessions'] ), array( 'on', '1', 'true', 'yes' ), true );
+		$link_time     = in_array( strtolower( (string) $atts['link_time'] ), array( 'on', '1', 'true', 'yes' ), true );
 		$sessions_url  = $link_sessions ? AWBF_Settings::sessions_page_url() : '';
+		$time_url      = ( $link_time && $current > 3 ) ? AWBF_Checkout::build_replace_time_url() : '';
 
 		$steps = array(
 			1 => trim( (string) $atts['step1'] ),
@@ -506,12 +509,19 @@ final class AWBF_Shortcodes {
 		<nav class="awbf-steps" aria-label="<?php esc_attr_e( 'Booking progress', 'amelia-wc-booking-flow' ); ?>">
 			<?php foreach ( $steps as $num => $label ) : ?>
 				<?php
-				$state   = $num < $current ? 'done' : ( $num === $current ? 'current' : 'upcoming' );
-				$is_link = ( 2 === $num && 'done' === $state && '' !== $sessions_url );
+				$state    = $num < $current ? 'done' : ( $num === $current ? 'current' : 'upcoming' );
+				$step_url = '';
+				if ( 'done' === $state ) {
+					if ( 2 === $num && '' !== $sessions_url ) {
+						$step_url = $sessions_url;
+					} elseif ( 3 === $num && '' !== $time_url ) {
+						$step_url = $time_url;
+					}
+				}
 				?>
 				<span class="awbf-steps__item awbf-steps__item--<?php echo esc_attr( $state ); ?>"<?php echo 'current' === $state ? ' aria-current="step"' : ''; ?>>
-					<?php if ( $is_link ) : ?>
-						<a class="awbf-steps__link" href="<?php echo esc_url( $sessions_url ); ?>">
+					<?php if ( '' !== $step_url ) : ?>
+						<a class="awbf-steps__link" href="<?php echo esc_url( $step_url ); ?>">
 							<span class="awbf-steps__badge" aria-hidden="true">&#10003;</span>
 							<span class="awbf-steps__label"><?php echo esc_html( $label ); ?></span>
 						</a>

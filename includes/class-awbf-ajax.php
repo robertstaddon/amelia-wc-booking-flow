@@ -319,8 +319,9 @@ final class AWBF_Ajax {
 	public static function awbf_validate_handoff(): void {
 		nocache_headers();
 
-		$service_id = isset( $_POST['service_id'] ) ? absint( $_POST['service_id'] ) : 0;
-		$package_id = isset( $_POST['package_id'] ) ? absint( $_POST['package_id'] ) : 0;
+		$service_id  = isset( $_POST['service_id'] ) ? absint( $_POST['service_id'] ) : 0;
+		$package_id  = isset( $_POST['package_id'] ) ? absint( $_POST['package_id'] ) : 0;
+		$replace_key = isset( $_POST['replace_key'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['replace_key'] ) ) : '';
 
 		if ( $service_id > 0 && AWBF_Offers::is_intro_offer_service( $service_id ) ) {
 			if ( ! AWBF_Offers::is_current_user_eligible() ) {
@@ -347,6 +348,12 @@ final class AWBF_Ajax {
 			}
 		}
 
+		// When changing time from Checkout, remove the previous Amelia cart item right before Amelia adds the new one.
+		$replaced_cart_item = false;
+		if ( '' !== $replace_key ) {
+			$replaced_cart_item = AWBF_Checkout::remove_amelia_cart_item( $replace_key );
+		}
+
 		// Provide customer info for logged-in customer (or blank for guest checkout).
 		$customer = array(
 			'firstName'       => '',
@@ -371,10 +378,11 @@ final class AWBF_Ajax {
 
 		wp_send_json_success(
 			array(
-				'ok'         => true,
-				'customer'   => $customer,
-				'service_id' => $service_id,
-				'package_id' => $package_id,
+				'ok'                 => true,
+				'customer'           => $customer,
+				'service_id'         => $service_id,
+				'package_id'         => $package_id,
+				'replaced_cart_item' => $replaced_cart_item,
 			)
 		);
 	}

@@ -79,6 +79,7 @@
 		const serviceId = parseInt(params.get('awbf_service') || '0', 10);
 		const packageId = parseInt(params.get('awbf_package') || '0', 10);
 		const isPackage = packageId > 0;
+		let replaceKey = (params.get('awbf_replace') || '').trim();
 
 		const initialExtras = {};
 		const rawExtras = params.get('awbf_extras') || '';
@@ -281,6 +282,9 @@
 			} else {
 				fd.append('service_id', String(entity.id));
 			}
+			if (replaceKey) {
+				fd.append('replace_key', replaceKey);
+			}
 
 			fetch(window.awbfConfig.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: fd })
 				.then(function (r) { return r.json(); })
@@ -291,6 +295,9 @@
 							return null;
 						}
 						throw new Error((val && val.data && val.data.message) || 'Eligibility check failed.');
+					}
+					if (val.data && val.data.replaced_cart_item) {
+						replaceKey = '';
 					}
 
 					let payload;

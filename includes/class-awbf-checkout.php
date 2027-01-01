@@ -169,6 +169,129 @@ final class AWBF_Checkout {
 	}
 
 	/**
+	 * Return the cart key and Amelia payload when the active WooCommerce cart contains
+	 * EXACTLY ONE Amelia booking item (ignoring non-Amelia products like peptides/memberships).
+	 *
+	 * @return array{cart_key:string,ameliabooking:array<string,mixed>}|null
+	 */
+	public static function get_single_amelia_cart_item(): ?array {
+		if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+			return null;
+		}
+
+		$found = array();
+		foreach ( WC()->cart->get_cart() as $cart_key => $item ) {
+			if ( ! empty( $item['ameliabooking'] ) && is_array( $item['ameliabooking'] ) ) {
+				$found[] = array(
+					'cart_key'      => (string) $cart_key,
+					'ameliabooking' => $item['ameliabooking'],
+				);
+			}
+		}
+
+		return 1 === count( $found ) ? $found[0] : null;
+	}
+
+	/**
+	 * Build a Pick a Time URL that safely replaces the single Amelia booking currently in the cart,
+	 * preserving service/package ID, extras, and guest count. Returns empty string if 0 or 2+ Amelia items.
+	 */
+	public static function build_replace_time_url(): string {
+		$time_url = AWBF_Settings::time_page_url();
+		if ( '' === $time_url ) {
+			return '';
+		}
+
+		$single = self::get_single_amelia_cart_item();
+		if ( null === $single ) {
+			return '';
+		}
+
+		$amelia   = $single['ameliabooking'];
+		$cart_key = $single['cart_key'];
+		$type     = (string) ( $amelia['type'] ?? 'appointment' );
+
+		if ( 'package' === $type && ! empty( $amelia['packageId'] ) ) {
+			$pkg_id = (int) $amelia['packageId'];
+			$pkg    = AWBF_Amelia::get_package( $pkg_id, true );
+			if ( ! $pkg || (int) $pkg['maximumScheduled'] <= 0 ) {
+				return '';
+			}
+			return add_query_arg(
+				array(
+					'awbf_package' => $pkg_id,
+					'awbf_replace' => $cart_key,
+				),
+				$time_url
+			);
+		}
+
+		$service_id = isset( $amelia['serviceId'] ) ? (int) $amelia['serviceId'] : 0;
+		if ( $service_id <= 0 ) {
+			return '';
+		}
+
+		$args = array(
+			'awbf_service' => $service_id,
+			'awbf_replace' => $cart_key,
+		);
+
+		$booking = isset( $amelia['bookings'][0] ) && is_array( $amelia['bookings'][0] ) ? $amelia['bookings'][0] : array();
+		$persons = isset( $booking['persons'] ) ? (int) $booking['persons'] : 1;
+		if ( $persons > 1 ) {
+			$args['awbf_persons'] = $persons;
+		}
+
+		if ( ! empty( $booking['extras'] ) && is_array( $booking['extras'] ) ) {
+			$pairs = array();
+			foreach ( $booking['extras'] as $ex ) {
+				$eid = isset( $ex['extraId'] ) ? (int) $ex['extraId'] : 0;
+				$qty = isset( $ex['quantity'] ) ? (int) $ex['quantity'] : 1;
+				if ( $eid > 0 && $qty > 0 ) {
+					$pairs[] = $eid . ':' . $qty;
+				}
+			}
+			if ( array() !== $pairs ) {
+				$args['awbf_extras'] = implode( ',', $pairs );
+			}
+		}
+
+		return add_query_arg( $args, $time_url );
+	}
+
+	/**
+	 * Remove a specific Amelia booking item from the active WooCommerce cart (never touches non-Amelia items).
+	 */
+	public static function remove_amelia_cart_item( string $cart_key ): bool {
+		$cart_key = trim( $cart_key );
+		if ( '' === $cart_key || ! function_exists( 'WC' ) ) {
+			return false;
+		}
+
+		if ( null === WC()->cart && function_exists( 'wc_load_cart' ) ) {
+			wc_load_cart();
+		}
+		if ( ! WC()->cart ) {
+			return false;
+		}
+
+		$cart = WC()->cart->get_cart();
+		if ( ! isset( $cart[ $cart_key ] ) || empty( $cart[ $cart_key ]['ameliabooking'] ) ) {
+			return false;
+		}
+
+		$removed = (bool) WC()->cart->remove_cart_item( $cart_key );
+		if ( $removed ) {
+			WC()->cart->calculate_totals();
+			if ( WC()->session && method_exists( WC()->session, 'save_data' ) ) {
+				WC()->session->save_data();
+			}
+		}
+
+		return $removed;
+	}
+
+	/**
 	 * Extract the effective booking price from an Amelia cart item array.
 	 *
 	 * @param array<string,mixed> $amelia Amelia cart payload.

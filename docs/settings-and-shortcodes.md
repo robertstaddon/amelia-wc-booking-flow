@@ -158,6 +158,7 @@ Renders a clean 4-step progress indicator (`Login` → `Choose a Session` → `P
 | `step3` | `Pick a Time` | Label for Step 3. |
 | `step4` | `Payment` | Label for Step 4. |
 | `link_sessions` | `on` | `on` / `off`. When `on` and `current > 2`, links Step 2 back to the configured **Choose Session** page. |
+| `link_time` | `on` | `on` / `off`. When `on` and `current = 4`, links Step 3 (**Pick a Time**) back to `/pick-a-time/` with `?awbf_replace={cart_key}` whenever the cart contains **exactly 1** Amelia booking, replacing the old slot only when the new slot is confirmed (never removing non-Amelia cart items). |
 
 **Example (on `/checkout/`):**
 ```text

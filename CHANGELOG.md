@@ -2,6 +2,11 @@
 
 All notable changes to **Amelia WooCommerce Booking Flow** are documented in this file.
 
+## 1.0.19 — 2026-12-31
+
+### Added
+- Made Step 3 (**Pick a Time**) on Checkout's `[awbf_steps current="4"]` progress bar a safe "change time" link (`link_time="on"`) whenever the WooCommerce cart contains **exactly 1** Amelia booking (preserving service/package ID, extras, and guest count via `?awbf_replace={cart_key}`). The previous cart item stays intact if the guest hits Back and is removed server-side only at the moment they confirm a new slot (never touching non-Amelia items like memberships or peptides).
+
 ## 1.0.18 — 2026-12-31
 
 ### Improved
