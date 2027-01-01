@@ -118,6 +118,10 @@
 
 			const nextUrl = buildNextStepUrl();
 			if (nextUrl) {
+				root.querySelectorAll('[data-awbf-continue]').forEach(function (btn) {
+					btn.disabled = true;
+					btn.textContent = 'Loading times…';
+				});
 				window.location.href = nextUrl;
 			}
 		}
@@ -588,6 +592,18 @@
 	function boot() {
 		document.querySelectorAll('[data-awbf-sessions="1"]').forEach(initSessions);
 	}
+
+	window.addEventListener('pageshow', function (evt) {
+		if (!evt.persisted) {
+			return;
+		}
+		document.querySelectorAll('[data-awbf-sessions="1"] [data-awbf-continue]').forEach(function (btn) {
+			btn.disabled = false;
+			if (btn.textContent && btn.textContent.indexOf('Loading') !== -1) {
+				btn.innerHTML = 'Pick a time <span aria-hidden="true">&rarr;</span>';
+			}
+		});
+	});
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', boot);

@@ -2,6 +2,11 @@
 
 All notable changes to **Amelia WooCommerce Booking Flow** are documented in this file.
 
+## 1.0.17 — 2026-12-31
+
+### Improved
+- Added immediate loading feedback (`Loading times…` + disabled state) to all **Pick a time →** buttons on Step 2 (`/choose-session/`) upon click, with automatic `pageshow` bfcache restoration when navigating back.
+
 ## 1.0.16 — 2026-12-31
 
 ### Added
