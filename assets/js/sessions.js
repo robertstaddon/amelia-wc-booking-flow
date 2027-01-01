@@ -123,8 +123,8 @@
 		}
 
 		function directPackageCheckout(pkg) {
-			const btn = root.querySelector('[data-awbf-continue]');
-			if (btn) { btn.disabled = true; btn.textContent = 'Preparing checkout…'; }
+			const btns = root.querySelectorAll('[data-awbf-continue]');
+			btns.forEach(function (btn) { btn.disabled = true; btn.textContent = 'Preparing checkout…'; });
 
 			const fd = new FormData();
 			fd.append('action', 'awbf_validate_handoff');
@@ -173,7 +173,7 @@
 					}
 				})
 				.catch(function (err) {
-					if (btn) { btn.disabled = false; btn.textContent = 'Continue to payment'; }
+					btns.forEach(function (btn) { btn.disabled = false; btn.innerHTML = 'Continue to payment <span aria-hidden="true">&rarr;</span>'; });
 					alert(err.message || 'Unable to start checkout.');
 				});
 		}
@@ -327,6 +327,17 @@
 			});
 
 			html += '</section>';
+
+			// Bottom-of-page next step CTA (mirrors the right-hand sidebar CTA)
+			const mainEnt = getSelectedEntity();
+			const mainCtaLabel = (mainEnt && selection && selection.kind === 'package' && Number(mainEnt.maximumScheduled) === 0)
+				? 'Continue to payment'
+				: 'Pick a time';
+			html += '<div class="awbf-time-actions">';
+			html += '<button type="button" class="awbf-btn awbf-btn--primary" data-awbf-continue' + (!mainEnt ? ' disabled' : '') + '>' +
+				esc(mainCtaLabel) + ' <span aria-hidden="true">&rarr;</span></button>';
+			html += '</div>';
+
 			html += '</div>'; // .awbf-main
 
 			// Sticky Right-Hand "Your Session" Sidebar

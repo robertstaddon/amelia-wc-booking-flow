@@ -2,6 +2,11 @@
 
 All notable changes to **Amelia WooCommerce Booking Flow** are documented in this file.
 
+## 1.0.15 — 2026-12-31
+
+### Improved
+- Added the primary next-step CTA button to **both** the right-hand "Your Session" sidebar and the bottom of the main column on Step 2 (`/choose-session/` — "Pick a time →") and Step 3 (`/pick-a-time/` — "Continue to payment →" + optional "Skip scheduling & book later").
+
 ## 1.0.14 — 2026-12-30
 
 ### Improved

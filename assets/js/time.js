@@ -548,19 +548,16 @@
 				html += renderSlotsPanel();
 			}
 
-			// Primary Actions
+			// Primary Actions (shared state for both bottom of page and right sidebar)
+			const canSubmitBooking = isPackage ? packMeetsMinimum() : (!!selectedDate && !!selectedTime);
+			const canSkipPack = isPackage && Number(entity.minimumScheduled || 0) === 0 && pickedSlots.length === 0;
+			const submitBtnLabel = submitting ? 'Reserving…' : 'Continue to payment &rarr;';
+
 			html += '<div class="awbf-time-actions">';
-			if (isPackage) {
-				const ready = packMeetsMinimum();
-				html += '<button type="button" class="awbf-btn awbf-btn--primary" data-submit-booking ' + (!ready || submitting ? 'disabled' : '') + '>' +
-					(submitting ? 'Reserving…' : 'Continue to payment &rarr;') + '</button>';
-				if (Number(entity.minimumScheduled || 0) === 0 && pickedSlots.length === 0) {
-					html += '<button type="button" class="awbf-btn awbf-btn--secondary" data-skip-pack-schedule ' + (submitting ? 'disabled' : '') + '>Skip scheduling &amp; book later</button>';
-				}
-			} else {
-				const ready = !!selectedDate && !!selectedTime;
-				html += '<button type="button" class="awbf-btn awbf-btn--primary" data-submit-booking ' + (!ready || submitting ? 'disabled' : '') + '>' +
-					(submitting ? 'Reserving…' : 'Continue to payment &rarr;') + '</button>';
+			html += '<button type="button" class="awbf-btn awbf-btn--primary" data-submit-booking ' + (!canSubmitBooking || submitting ? 'disabled' : '') + '>' +
+				submitBtnLabel + '</button>';
+			if (canSkipPack) {
+				html += '<button type="button" class="awbf-btn awbf-btn--secondary" data-skip-pack-schedule ' + (submitting ? 'disabled' : '') + '>Skip scheduling &amp; book later</button>';
 			}
 			if (window.awbfConfig.sessionsPageUrl) {
 				html += '<a class="awbf-text-link" href="' + esc(window.awbfConfig.sessionsPageUrl) + '">Back</a>';
@@ -609,8 +606,14 @@
 				esc(money(total, sym)) + '</span>';
 			html += '</div>';
 
+			html += '<button type="button" class="awbf-btn awbf-btn--primary awbf-btn--full" data-submit-booking ' + (!canSubmitBooking || submitting ? 'disabled' : '') + '>' +
+				submitBtnLabel + '</button>';
+			if (canSkipPack) {
+				html += '<button type="button" class="awbf-btn awbf-btn--secondary awbf-btn--full" style="margin-top:0.5rem;" data-skip-pack-schedule ' + (submitting ? 'disabled' : '') + '>Skip scheduling &amp; book later</button>';
+			}
+
 			if (window.awbfConfig.sessionsPageUrl) {
-				html += '<p style="margin:0 0 0.75rem;"><a class="awbf-text-link" href="' + esc(window.awbfConfig.sessionsPageUrl) + '">Change session</a></p>';
+				html += '<p style="margin:0.75rem 0 0;"><a class="awbf-text-link" href="' + esc(window.awbfConfig.sessionsPageUrl) + '">Change session</a></p>';
 			}
 
 			if (quote) {
@@ -727,15 +730,13 @@
 				});
 			});
 
-			const submitBtn = root.querySelector('[data-submit-booking]');
-			if (submitBtn) {
+			root.querySelectorAll('[data-submit-booking]').forEach(function (submitBtn) {
 				submitBtn.addEventListener('click', function () { submitBooking(false); });
-			}
+			});
 
-			const skipBtn = root.querySelector('[data-skip-pack-schedule]');
-			if (skipBtn) {
+			root.querySelectorAll('[data-skip-pack-schedule]').forEach(function (skipBtn) {
 				skipBtn.addEventListener('click', function () { submitBooking(true); });
-			}
+			});
 		}
 
 		// No service or package in URL -> redirect back to Choose Session.
