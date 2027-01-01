@@ -2,6 +2,11 @@
 
 All notable changes to **Amelia WooCommerce Booking Flow** are documented in this file.
 
+## 1.0.16 — 2026-12-31
+
+### Added
+- Added `[awbf_steps]` shortcode (`current="1|2|3|4"`, `amelia_only="on|off"`, `step1`–`step4`, `link_sessions="on|off"`) and `AWBF_Checkout::cart_has_amelia_booking()` so WooCommerce Block Checkout can display the matching 4-step progress bar only when an Amelia booking is in the cart (and never for store-only products like peptides/memberships or on the Order Received screen).
+
 ## 1.0.15 — 2026-12-31
 
 ### Improved

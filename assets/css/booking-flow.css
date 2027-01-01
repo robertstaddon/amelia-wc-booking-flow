@@ -91,6 +91,125 @@
 	background: #fbf3f3;
 }
 
+/* 4-Step Progress Bar ([awbf_steps]) */
+.awbf-steps {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-start;
+	column-gap: 0;
+	row-gap: 8px;
+	margin: 0 0 1.75rem;
+	padding: 0;
+	font-family: var(--awbf-font-body);
+	box-sizing: border-box;
+}
+
+.awbf-steps__item {
+	display: inline-flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+.awbf-steps__link {
+	display: inline-flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8px;
+	text-decoration: none;
+	color: inherit;
+}
+
+.awbf-steps__link:hover .awbf-steps__label {
+	color: #1f1b18;
+	text-decoration: underline;
+}
+
+.awbf-steps__badge {
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 12px;
+	line-height: 1;
+	flex-shrink: 0;
+	box-sizing: border-box;
+}
+
+.awbf-steps__label {
+	font-size: 13px;
+	line-height: 1.2;
+	flex-shrink: 0;
+}
+
+.awbf-steps__item--done .awbf-steps__badge {
+	background: #1f1b18;
+	border: 1px solid #1f1b18;
+	color: #ffffff;
+	font-weight: 700;
+}
+
+.awbf-steps__item--done .awbf-steps__label {
+	color: #8a8278;
+	font-weight: 400;
+}
+
+.awbf-steps__item--current .awbf-steps__badge {
+	background: var(--awbf-accent);
+	border: 1px solid var(--awbf-accent);
+	color: #ffffff;
+	font-weight: 700;
+}
+
+.awbf-steps__item--current .awbf-steps__label {
+	color: #1f1b18;
+	font-weight: 600;
+}
+
+.awbf-steps__item--upcoming .awbf-steps__badge {
+	background: transparent;
+	border: 1px solid #cbc4b9;
+	color: #8a8278;
+	font-weight: 600;
+}
+
+.awbf-steps__item--upcoming .awbf-steps__label {
+	color: #8a8278;
+	font-weight: 400;
+}
+
+.awbf-steps__line {
+	display: inline-block;
+	width: 44px;
+	height: 1px;
+	background: #ddd7cd;
+	margin: 0 14px;
+	flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+	.awbf-steps {
+		row-gap: 6px;
+	}
+	.awbf-steps__badge {
+		width: 22px;
+		height: 22px;
+		font-size: 11px;
+	}
+	.awbf-steps__label {
+		font-size: 12px;
+	}
+	.awbf-steps__line {
+		width: 18px;
+		margin: 0 8px;
+	}
+}
+
 .awbf-notice--info {
 	border-left: 4px solid #2b5f7a;
 	background: #f3f8fb;

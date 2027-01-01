@@ -62,6 +62,7 @@ No Gravity Forms, third-party OTP plugins, or page builders are required.
 | `[awbf_sessions]` | Step 2 Intro offers (1–6), expandable categories, inline add-ons & guest count, inline session packs, sticky summary card & optional testimonial | `heading`, `intro_eyebrow`, `intro_heading`, `catalog_heading`, `show_intros`, `exclude_categories`, `review_quote`, `review_author` |
 | `[awbf_time]` | Step 3 Live Amelia availability calendar, Morning/Afternoon/Evening tabs, multi-slot package scheduler, `/payment/wc` handoff & optional testimonial | `heading`, `review_quote`, `review_author` |
 | `[awbf_offer_summary]` | Standalone photo/title/price header for custom popups or landing sections | `service_id`, `package_id` |
+| `[awbf_steps]` | Optional 4-step progress bar; set `amelia_only="on"` on WooCommerce Checkout to show only when an Amelia booking is in the cart | `current`, `amelia_only`, `step1`, `step2`, `step3`, `step4`, `link_sessions` |
 
 See the [Settings, Shortcodes & URL Parameters Reference](docs/settings-and-shortcodes.md) for every setting, default, placeholder, attribute, and example.
 

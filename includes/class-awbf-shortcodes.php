@@ -21,6 +21,7 @@ final class AWBF_Shortcodes {
 		add_shortcode( 'awbf_sessions', array( __CLASS__, 'render_sessions' ) );
 		add_shortcode( 'awbf_time', array( __CLASS__, 'render_time' ) );
 		add_shortcode( 'awbf_offer_summary', array( __CLASS__, 'render_offer_summary' ) );
+		add_shortcode( 'awbf_steps', array( __CLASS__, 'render_steps' ) );
 
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 10 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_global_offer_triggers' ), 20 );
@@ -449,5 +450,82 @@ final class AWBF_Shortcodes {
 			absint( $atts['service_id'] ),
 			absint( $atts['package_id'] )
 		);
+	}
+
+	/**
+	 * Render [awbf_steps] — 4-step booking progress bar (optionally shown only when an Amelia booking is in cart).
+	 *
+	 * Attributes:
+	 * - current: 1 | 2 | 3 | 4 (default 4)
+	 * - amelia_only: "on" / "off" (when "on", renders only when the WC cart contains an Amelia booking and not on order-received)
+	 * - step1..step4: customizable step labels
+	 * - link_sessions: "on" / "off" (link completed Step 2 back to Choose Session page)
+	 *
+	 * @param array<string,mixed>|string $atts Shortcode attributes.
+	 */
+	public static function render_steps( $atts = array() ): string {
+		$atts = shortcode_atts(
+			array(
+				'current'       => '4',
+				'amelia_only'   => 'off',
+				'step1'         => __( 'Login', 'amelia-wc-booking-flow' ),
+				'step2'         => __( 'Choose a Session', 'amelia-wc-booking-flow' ),
+				'step3'         => __( 'Pick a Time', 'amelia-wc-booking-flow' ),
+				'step4'         => __( 'Payment', 'amelia-wc-booking-flow' ),
+				'link_sessions' => 'on',
+			),
+			is_array( $atts ) ? $atts : array(),
+			'awbf_steps'
+		);
+
+		$amelia_only = in_array( strtolower( (string) $atts['amelia_only'] ), array( 'on', '1', 'true', 'yes' ), true );
+		if ( $amelia_only ) {
+			if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) {
+				return '';
+			}
+			if ( ! AWBF_Checkout::cart_has_amelia_booking() ) {
+				return '';
+			}
+		}
+
+		$current       = max( 1, min( 4, (int) $atts['current'] ) );
+		$link_sessions = in_array( strtolower( (string) $atts['link_sessions'] ), array( 'on', '1', 'true', 'yes' ), true );
+		$sessions_url  = $link_sessions ? AWBF_Settings::sessions_page_url() : '';
+
+		$steps = array(
+			1 => trim( (string) $atts['step1'] ),
+			2 => trim( (string) $atts['step2'] ),
+			3 => trim( (string) $atts['step3'] ),
+			4 => trim( (string) $atts['step4'] ),
+		);
+
+		wp_enqueue_style( 'awbf-booking-flow' );
+
+		ob_start();
+		?>
+		<nav class="awbf-steps" aria-label="<?php esc_attr_e( 'Booking progress', 'amelia-wc-booking-flow' ); ?>">
+			<?php foreach ( $steps as $num => $label ) : ?>
+				<?php
+				$state   = $num < $current ? 'done' : ( $num === $current ? 'current' : 'upcoming' );
+				$is_link = ( 2 === $num && 'done' === $state && '' !== $sessions_url );
+				?>
+				<span class="awbf-steps__item awbf-steps__item--<?php echo esc_attr( $state ); ?>"<?php echo 'current' === $state ? ' aria-current="step"' : ''; ?>>
+					<?php if ( $is_link ) : ?>
+						<a class="awbf-steps__link" href="<?php echo esc_url( $sessions_url ); ?>">
+							<span class="awbf-steps__badge" aria-hidden="true">&#10003;</span>
+							<span class="awbf-steps__label"><?php echo esc_html( $label ); ?></span>
+						</a>
+					<?php else : ?>
+						<span class="awbf-steps__badge" aria-hidden="true"><?php echo 'done' === $state ? '&#10003;' : esc_html( (string) $num ); ?></span>
+						<span class="awbf-steps__label"><?php echo esc_html( $label ); ?></span>
+					<?php endif; ?>
+				</span>
+				<?php if ( $num < 4 ) : ?>
+					<span class="awbf-steps__line" aria-hidden="true"></span>
+				<?php endif; ?>
+			<?php endforeach; ?>
+		</nav>
+		<?php
+		return (string) ob_get_clean();
 	}
 }

@@ -145,6 +145,27 @@ Optional helper that renders a compact offer summary header (photo, name, subtit
 
 ---
 
+### `[awbf_steps]` — Conditional 4-Step Progress Bar
+
+Renders a clean 4-step progress indicator (`Login` → `Choose a Session` → `Pick a Time` → `Payment`) matching the booking flow styling. Ideal for placing in a native Gutenberg **Shortcode** block right above the **WooCommerce Checkout Block** with `amelia_only="on"` so it only appears when the cart contains at least one Amelia booking (and stays completely hidden for store-only purchases such as peptides/memberships and on the Order Received screen).
+
+| Attribute | Default | Description |
+|---|---|---|
+| `current` | `4` | Active step number (`1`, `2`, `3`, or `4`). Prior steps render as dark circles with checkmarks; the active step renders in the accent color. |
+| `amelia_only` | `off` | `on` / `off`. When `on`, outputs nothing unless the active WooCommerce cart contains at least one Amelia booking (`ameliabooking` item) and the visitor is not on the `order-received` endpoint. |
+| `step1` | `Login` | Label for Step 1. |
+| `step2` | `Choose a Session` | Label for Step 2. |
+| `step3` | `Pick a Time` | Label for Step 3. |
+| `step4` | `Payment` | Label for Step 4. |
+| `link_sessions` | `on` | `on` / `off`. When `on` and `current > 2`, links Step 2 back to the configured **Choose Session** page. |
+
+**Example (on `/checkout/`):**
+```text
+[awbf_steps current="4" amelia_only="on"]
+```
+
+---
+
 ## 3. URL Query Parameters & Trigger Attributes
 
 ### Query Parameters Accepted by Booking Flow Pages

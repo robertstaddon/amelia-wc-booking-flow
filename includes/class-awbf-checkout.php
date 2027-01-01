@@ -152,6 +152,23 @@ final class AWBF_Checkout {
 	}
 
 	/**
+	 * Whether the active WooCommerce cart contains at least one Amelia booking (appointment, event, or package).
+	 */
+	public static function cart_has_amelia_booking(): bool {
+		if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+			return false;
+		}
+
+		foreach ( WC()->cart->get_cart() as $item ) {
+			if ( ! empty( $item['ameliabooking'] ) && is_array( $item['ameliabooking'] ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Extract the effective booking price from an Amelia cart item array.
 	 *
 	 * @param array<string,mixed> $amelia Amelia cart payload.
