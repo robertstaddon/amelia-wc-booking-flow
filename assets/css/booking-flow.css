@@ -834,7 +834,6 @@
 	background: var(--awbf-surface);
 	border: 1.5px solid var(--awbf-border);
 	border-radius: var(--awbf-radius);
-	overflow: hidden;
 	transition: border-color 0.15s ease;
 }
 
@@ -857,6 +856,7 @@
 	width: 100%;
 	background: none;
 	border: none;
+	border-radius: calc(var(--awbf-radius) - 1px);
 	padding: 0.9rem 1.05rem;
 	display: flex;
 	justify-content: space-between;
@@ -889,6 +889,7 @@
 .awbf-service-options {
 	padding: 0.75rem 1.05rem 1rem;
 	border-top: 1px solid var(--awbf-border);
+	border-radius: 0 0 calc(var(--awbf-radius) - 1px) calc(var(--awbf-radius) - 1px);
 	background: #faf8f5;
 }
 

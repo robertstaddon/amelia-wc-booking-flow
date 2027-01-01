@@ -2,6 +2,11 @@
 
 All notable changes to **Amelia WooCommerce Booking Flow** are documented in this file.
 
+## 1.0.23 — 2027-01-01
+
+### Fixed
+- Removed `overflow: hidden` from `.awbf-service-row` (and applied matching corner radii to `.awbf-service-row__btn` and `.awbf-service-options`) so keyboard `:focus-visible` rings around service rows on `/choose-session/` are no longer clipped.
+
 ## 1.0.22 — 2027-01-01
 
 ### Improved
