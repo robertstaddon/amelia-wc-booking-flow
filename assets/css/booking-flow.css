@@ -1007,7 +1007,7 @@
 	cursor: pointer;
 }
 
-.awbf-calendar__day:hover:not(:disabled) {
+.awbf-calendar__day:hover:not(:disabled):not(.is-selected) {
 	background: var(--awbf-bg-soft);
 }
 
@@ -1020,10 +1020,15 @@
 	font-weight: 600;
 }
 
-.awbf-calendar__day.is-selected {
+.awbf-calendar__day.is-selected,
+.awbf-calendar__day.is-selected:hover {
 	background: var(--awbf-accent);
 	color: #ffffff;
 	font-weight: 700;
+}
+
+.awbf-calendar__day.is-selected:hover {
+	background: var(--awbf-accent-hover);
 }
 
 .awbf-period-tabs {
@@ -1073,11 +1078,17 @@
 	border-color: var(--awbf-accent);
 }
 
-.awbf-slot-btn.is-selected {
+.awbf-slot-btn.is-selected,
+.awbf-slot-btn.is-selected:hover {
 	background: var(--awbf-accent);
 	border-color: var(--awbf-accent);
 	color: #ffffff;
 	font-weight: 700;
+}
+
+.awbf-slot-btn.is-selected:hover {
+	background: var(--awbf-accent-hover);
+	border-color: var(--awbf-accent-hover);
 }
 
 .awbf-slot-btn:disabled {

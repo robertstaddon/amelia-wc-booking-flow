@@ -2,6 +2,11 @@
 
 All notable changes to **Amelia WooCommerce Booking Flow** are documented in this file.
 
+## 1.0.20 — 2026-12-31
+
+### Fixed
+- Fixed hover state on selected Pick a Time calendar days (`.awbf-calendar__day.is-selected:hover`) and selected time slots so hovering keeps dark accent background with crisp white text instead of washing out to the light hover background.
+
 ## 1.0.19 — 2026-12-31
 
 ### Added
