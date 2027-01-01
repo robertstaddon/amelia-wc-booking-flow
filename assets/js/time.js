@@ -35,6 +35,12 @@
 		return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 	}
 
+	function formatDateFull(ymd) {
+		const p = ymd.split('-').map(Number);
+		const d = new Date(p[0], p[1] - 1, p[2]);
+		return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+	}
+
 	function getPeriod(hhmm) {
 		const h = parseInt(String(hhmm).split(':')[0], 10);
 		if (h < 12) { return 'morning'; }
@@ -92,6 +98,92 @@
 					initialExtras[eid] = qty;
 				}
 			});
+		}
+
+		// Persistent content wrapper + live region for focus preservation and screen-reader feedback.
+		root.innerHTML = '<div data-awbf-content><div class="awbf-loading">Loading available times…</div></div>' +
+			'<div class="awbf-sr-only" role="status" aria-live="polite" aria-atomic="true" data-awbf-live></div>';
+		const contentEl = root.querySelector('[data-awbf-content]');
+		const liveEl = root.querySelector('[data-awbf-live]');
+
+		function announce(msg) {
+			if (!liveEl || !msg) {
+				return;
+			}
+			liveEl.textContent = '';
+			window.setTimeout(function () {
+				liveEl.textContent = msg;
+			}, 20);
+		}
+
+		function getFocusSelector(el) {
+			if (!el || !contentEl.contains(el)) {
+				return '';
+			}
+			if (el.hasAttribute('data-cal-nav')) {
+				return '[data-cal-nav="' + el.dataset.calNav + '"]';
+			}
+			if (el.hasAttribute('data-pick-date')) {
+				return '[data-pick-date="' + el.dataset.pickDate + '"]';
+			}
+			if (el.hasAttribute('data-period')) {
+				return '[data-period="' + el.dataset.period + '"]';
+			}
+			if (el.hasAttribute('data-pick-time')) {
+				return '[data-pick-time="' + el.dataset.pickTime + '"]';
+			}
+			if (el.hasAttribute('data-remove-pack-slot')) {
+				return '[data-remove-pack-slot="' + el.dataset.removePackSlot + '"]';
+			}
+			if (el.hasAttribute('data-pack-service-select')) {
+				return '[data-pack-service-select]';
+			}
+			if (el.hasAttribute('data-toggle-extras-bar')) {
+				return '[data-toggle-extras-bar]';
+			}
+			if (el.hasAttribute('data-toggle-extra')) {
+				return '[data-toggle-extra="' + el.dataset.toggleExtra + '"]';
+			}
+			if (el.hasAttribute('data-persons-delta')) {
+				return '[data-persons-delta="' + el.dataset.personsDelta + '"]';
+			}
+			if (el.hasAttribute('data-submit-booking')) {
+				return '[data-submit-booking="' + (el.dataset.submitBooking || 'main') + '"]';
+			}
+			if (el.hasAttribute('data-skip-pack-schedule')) {
+				return '[data-skip-pack-schedule="' + (el.dataset.skipPackSchedule || 'main') + '"]';
+			}
+			return '';
+		}
+
+		function restoreFocus(selector) {
+			if (!selector) {
+				return;
+			}
+			let target = contentEl.querySelector(selector);
+			if (!target || target.disabled) {
+				if (selector === '[data-cal-nav="-1"]') {
+					target = contentEl.querySelector('[data-cal-nav="1"]');
+				} else if (selector.indexOf('data-persons-delta="-1"') !== -1) {
+					target = contentEl.querySelector('[data-persons-delta="1"]');
+				} else if (selector.indexOf('data-persons-delta="1"') !== -1) {
+					target = contentEl.querySelector('[data-persons-delta="-1"]');
+				} else if (selector.indexOf('data-pick-time') !== -1) {
+					target = contentEl.querySelector('[data-pick-time]:not(:disabled)') ||
+						contentEl.querySelector('[data-submit-booking="main"]:not(:disabled)');
+				} else if (selector.indexOf('data-remove-pack-slot') !== -1) {
+					target = contentEl.querySelector('[data-remove-pack-slot]') ||
+						contentEl.querySelector('[data-pick-date]:not(:disabled)') ||
+						contentEl.querySelector('[data-submit-booking="main"]');
+				}
+			}
+			if (target && !target.disabled && typeof target.focus === 'function') {
+				try {
+					target.focus({ preventScroll: true });
+				} catch (e) {
+					target.focus();
+				}
+			}
 		}
 
 		let catalog = null;
@@ -431,10 +523,12 @@
 				const ymd = viewYear + '-' + pad2(viewMonth + 1) + '-' + pad2(day);
 				const hasSlots = !!slotsByDate[ymd];
 				const isSel = selectedDate === ymd;
+				const fullDate = formatDateFull(ymd);
 				html += '<button type="button" class="awbf-calendar__day' +
 					(hasSlots ? ' is-available' : '') +
 					(isSel ? ' is-selected' : '') + '" ' +
-					(hasSlots ? 'data-pick-date="' + ymd + '"' : 'disabled') + '>' + day + '</button>';
+					'aria-label="' + esc(fullDate + (hasSlots ? '' : ', no available times')) + '" ' +
+					(hasSlots ? 'aria-pressed="' + (isSel ? 'true' : 'false') + '" data-pick-date="' + ymd + '"' : 'disabled') + '>' + day + '</button>';
 			}
 			html += '</div></div>';
 			return html;
@@ -454,8 +548,8 @@
 
 			const visibleTimes = byPeriod[selectedPeriod] || [];
 
-			let html = '<h3 class="awbf-section-title">' + esc(formatDateHeading(selectedDate)) + '</h3>';
-			html += '<div class="awbf-period-tabs" role="tablist">';
+			let html = '<h2 class="awbf-section-title">' + esc(formatDateHeading(selectedDate)) + '</h2>';
+			html += '<div class="awbf-period-tabs" role="tablist" aria-label="Time of day">';
 			[
 				{ key: 'morning', label: 'Morning' },
 				{ key: 'afternoon', label: 'Afternoon' },
@@ -463,10 +557,11 @@
 			].forEach(function (tab) {
 				const active = selectedPeriod === tab.key;
 				const count = byPeriod[tab.key].length;
-				html += '<button type="button" role="tab" aria-selected="' + (active ? 'true' : 'false') + '" class="awbf-period-tab' + (active ? ' is-active' : '') + '" data-period="' + tab.key + '"' + (count === 0 ? ' disabled' : '') + '>' + tab.label + '</button>';
+				html += '<button type="button" role="tab" id="awbf-tab-' + tab.key + '" aria-controls="awbf-slot-panel" aria-selected="' + (active ? 'true' : 'false') + '" class="awbf-period-tab' + (active ? ' is-active' : '') + '" data-period="' + tab.key + '"' + (count === 0 ? ' disabled' : '') + '>' + tab.label + '</button>';
 			});
 			html += '</div>';
 
+			html += '<div id="awbf-slot-panel" role="tabpanel" aria-labelledby="awbf-tab-' + esc(selectedPeriod) + '">';
 			if (visibleTimes.length === 0) {
 				html += '<p class="awbf-subheading">No times in this part of the day. Try another tab above.</p>';
 			} else {
@@ -476,11 +571,15 @@
 						return s.date === selectedDate && s.time === t;
 					});
 					const isSel = !isPackage && selectedTime === t;
-					html += '<button type="button" class="awbf-slot-btn' + (isSel ? ' is-selected' : '') + '" data-pick-time="' + esc(t) + '" ' + (alreadyPicked ? 'disabled' : '') + '>' +
-						esc(formatTime12(t)) + (alreadyPicked ? ' ✓' : '') + '</button>';
+					const timeText = formatTime12(t);
+					html += '<button type="button" class="awbf-slot-btn' + (isSel ? ' is-selected' : '') + '" data-pick-time="' + esc(t) + '" ' +
+						'aria-pressed="' + ((isSel || alreadyPicked) ? 'true' : 'false') + '" ' +
+						(alreadyPicked ? 'aria-label="' + esc(timeText + ', already scheduled') + '" disabled' : '') + '>' +
+						esc(timeText) + (alreadyPicked ? ' <span aria-hidden="true">✓</span>' : '') + '</button>';
 				});
 				html += '</div>';
 			}
+			html += '</div>';
 
 			const svc = activeServiceObj();
 			html += '<p class="awbf-footnote">Start times shown in ' + esc(catalog.timezoneLabel || 'local time') + '.' +
@@ -489,7 +588,8 @@
 			return html;
 		}
 
-		function render() {
+		function render(opts) {
+			const focusSel = (opts && opts.focusSelector) || getFocusSelector(document.activeElement);
 			const sym = catalog.currencySymbol || '$';
 			const quote = overrideQuote || catalog.reviewQuote || '';
 			const author = overrideAuthor || catalog.reviewAuthor || '';
@@ -508,16 +608,16 @@
 			// Collapsible Add-ons / Group Count above calendar (for direct/offer links that bypassed Step 2)
 			if (!isPackage && ((entity.extras && entity.extras.length > 0) || (entity.bringingAnyone && entity.maxCapacity > 1))) {
 				html += '<div class="awbf-pack-service-picker">';
-				html += '<button type="button" class="awbf-text-link" data-toggle-extras-bar>' +
+				html += '<button type="button" class="awbf-text-link" data-toggle-extras-bar aria-expanded="' + (extrasExpanded ? 'true' : 'false') + '">' +
 					(extrasExpanded ? 'Hide add-ons & guests ▴' : 'Customize add-ons or guests ▾') + '</button>';
 				if (extrasExpanded) {
 					html += '<div style="margin-top:0.75rem;">';
 					if (entity.bringingAnyone && entity.maxCapacity > 1) {
 						html += '<div class="awbf-extra-item"><span><strong>Guests</strong> (up to ' + entity.maxCapacity + ')</span>' +
 							'<div class="awbf-stepper">' +
-							'<button type="button" class="awbf-stepper__btn" data-persons-delta="-1" ' + (persons <= (entity.minCapacity || 1) ? 'disabled' : '') + '>−</button>' +
-							'<span>' + persons + '</span>' +
-							'<button type="button" class="awbf-stepper__btn" data-persons-delta="1" ' + (persons >= entity.maxCapacity ? 'disabled' : '') + '>+</button>' +
+							'<button type="button" class="awbf-stepper__btn" data-persons-delta="-1" aria-label="Decrease guests" ' + (persons <= (entity.minCapacity || 1) ? 'disabled' : '') + '>−</button>' +
+							'<span aria-live="polite">' + persons + '</span>' +
+							'<button type="button" class="awbf-stepper__btn" data-persons-delta="1" aria-label="Increase guests" ' + (persons >= entity.maxCapacity ? 'disabled' : '') + '>+</button>' +
 							'</div></div>';
 					}
 					(entity.extras || []).forEach(function (ex) {
@@ -543,8 +643,8 @@
 					(minS === maxS ? String(minS) : minS + '–' + maxS) + ' now; book the rest anytime in My Appointments)</span></p>';
 
 				if (entity.bookable && entity.bookable.length > 1) {
-					html += '<div style="margin-top:0.5rem;"><label class="awbf-label" style="margin-bottom:0.25rem;">Choose session to schedule next:</label>';
-					html += '<select class="awbf-input" data-pack-service-select>';
+					html += '<div style="margin-top:0.5rem;"><label class="awbf-label" for="awbf-pack-service-select" style="margin-bottom:0.25rem;">Choose session to schedule next:</label>';
+					html += '<select id="awbf-pack-service-select" class="awbf-input" data-pack-service-select>';
 					entity.bookable.forEach(function (b) {
 						html += '<option value="' + b.serviceId + '" ' + (Number(b.serviceId) === Number(activePackServiceId) ? 'selected' : '') + '>' + esc(b.serviceName) + '</option>';
 					});
@@ -572,10 +672,10 @@
 			const submitBtnLabel = submitting ? 'Reserving…' : 'Continue to payment &rarr;';
 
 			html += '<div class="awbf-time-actions">';
-			html += '<button type="button" class="awbf-btn awbf-btn--primary" data-submit-booking ' + (!canSubmitBooking || submitting ? 'disabled' : '') + '>' +
+			html += '<button type="button" class="awbf-btn awbf-btn--primary" data-submit-booking="main" ' + (!canSubmitBooking || submitting ? 'disabled' : '') + '>' +
 				submitBtnLabel + '</button>';
 			if (canSkipPack) {
-				html += '<button type="button" class="awbf-btn awbf-btn--secondary" data-skip-pack-schedule ' + (submitting ? 'disabled' : '') + '>Skip scheduling &amp; book later</button>';
+				html += '<button type="button" class="awbf-btn awbf-btn--secondary" data-skip-pack-schedule="main" ' + (submitting ? 'disabled' : '') + '>Skip scheduling &amp; book later</button>';
 			}
 			if (window.awbfConfig.sessionsPageUrl) {
 				html += '<a class="awbf-text-link" href="' + esc(window.awbfConfig.sessionsPageUrl) + '">Back</a>';
@@ -585,14 +685,14 @@
 			html += '</div>'; // .awbf-main
 
 			// Right-Hand "Your Session" Summary Card
-			html += '<aside class="awbf-sidebar">';
+			html += '<aside class="awbf-sidebar" aria-label="Selected session summary">';
 			html += '<div class="awbf-summary-card">';
 			if (entity.image) {
 				html += '<img class="awbf-summary-card__img" src="' + esc(entity.image) + '" alt="" />';
 			}
 			html += '<div class="awbf-summary-card__body">';
 			html += '<p class="awbf-eyebrow">YOUR SESSION</p>';
-			html += '<h3 class="awbf-summary-card__title">' + esc(entity.name) + '</h3>';
+			html += '<h2 class="awbf-summary-card__title">' + esc(entity.name) + '</h2>';
 			if (entity.shortDesc || entity.durationLabel) {
 				html += '<p class="awbf-summary-card__desc">' + esc(entity.shortDesc || entity.durationLabel) + '</p>';
 			}
@@ -604,10 +704,11 @@
 			if (isPackage && pickedSlots.length > 0) {
 				html += '<ul class="awbf-pack-slots-list">';
 				pickedSlots.forEach(function (s, idx) {
+					const removeLabel = 'Remove slot #' + (idx + 1) + ': ' + formatDateHeading(s.date) + ' at ' + formatTime12(s.time);
 					html += '<li class="awbf-pack-slot-item">' +
 						'<span><strong>#' + (idx + 1) + ':</strong> ' + esc(formatDateHeading(s.date)) + ' · ' + esc(formatTime12(s.time)) +
 						(entity.bookable && entity.bookable.length > 1 ? '<br><small>' + esc(s.serviceName) + '</small>' : '') + '</span>' +
-						'<button type="button" class="awbf-text-link" data-remove-pack-slot="' + idx + '" aria-label="Remove slot">Remove</button>' +
+						'<button type="button" class="awbf-text-link" data-remove-pack-slot="' + idx + '" aria-label="' + esc(removeLabel) + '">Remove</button>' +
 						'</li>';
 				});
 				html += '</ul>';
@@ -624,10 +725,10 @@
 				esc(money(total, sym)) + '</span>';
 			html += '</div>';
 
-			html += '<button type="button" class="awbf-btn awbf-btn--primary awbf-btn--full" data-submit-booking ' + (!canSubmitBooking || submitting ? 'disabled' : '') + '>' +
+			html += '<button type="button" class="awbf-btn awbf-btn--primary awbf-btn--full" data-submit-booking="sidebar" ' + (!canSubmitBooking || submitting ? 'disabled' : '') + '>' +
 				submitBtnLabel + '</button>';
 			if (canSkipPack) {
-				html += '<button type="button" class="awbf-btn awbf-btn--secondary awbf-btn--full" style="margin-top:0.5rem;" data-skip-pack-schedule ' + (submitting ? 'disabled' : '') + '>Skip scheduling &amp; book later</button>';
+				html += '<button type="button" class="awbf-btn awbf-btn--secondary awbf-btn--full" style="margin-top:0.5rem;" data-skip-pack-schedule="sidebar" ' + (submitting ? 'disabled' : '') + '>Skip scheduling &amp; book later</button>';
 			}
 
 			if (window.awbfConfig.sessionsPageUrl) {
@@ -645,12 +746,16 @@
 			html += '</div></div></aside>';
 			html += '</div>';
 
-			root.innerHTML = html;
+			contentEl.innerHTML = html;
 			bindEvents();
+			restoreFocus(focusSel);
+			if (opts && opts.announce) {
+				announce(opts.announce);
+			}
 		}
 
 		function bindEvents() {
-			root.querySelectorAll('[data-cal-nav]').forEach(function (btn) {
+			contentEl.querySelectorAll('[data-cal-nav]').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const delta = parseInt(btn.dataset.calNav, 10);
 					const next = new Date(viewYear, viewMonth + delta, 1);
@@ -658,11 +763,13 @@
 					viewMonth = next.getMonth();
 					selectedDate = '';
 					selectedTime = '';
+					const monthLabel = next.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+					announce('Loading ' + monthLabel + '.');
 					fetchMonthSlots(viewYear, viewMonth, 0);
 				});
 			});
 
-			root.querySelectorAll('[data-pick-date]').forEach(function (btn) {
+			contentEl.querySelectorAll('[data-pick-date]').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					selectedDate = btn.dataset.pickDate;
 					selectedTime = '';
@@ -670,18 +777,50 @@
 					if (times.length && !times.some(function (t) { return getPeriod(t) === selectedPeriod; })) {
 						selectedPeriod = getPeriod(times[0]);
 					}
-					render();
+					render({
+						focusSelector: '[data-pick-date="' + selectedDate + '"]',
+						announce: formatDateHeading(selectedDate) + ' selected, ' + times.length + (times.length === 1 ? ' time available.' : ' times available.'),
+					});
 				});
 			});
 
-			root.querySelectorAll('[data-period]').forEach(function (btn) {
+			const periodTabs = Array.from(contentEl.querySelectorAll('[data-period]'));
+			periodTabs.forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					selectedPeriod = btn.dataset.period;
-					render();
+					const times = Object.keys(slotsByDate[selectedDate] || {}).filter(function (t) { return getPeriod(t) === selectedPeriod; });
+					render({
+						focusSelector: '[data-period="' + selectedPeriod + '"]',
+						announce: 'Showing ' + times.length + ' ' + selectedPeriod + (times.length === 1 ? ' time.' : ' times.'),
+					});
+				});
+				btn.addEventListener('keydown', function (e) {
+					const enabledTabs = periodTabs.filter(function (t) { return !t.disabled; });
+					const idx = enabledTabs.indexOf(btn);
+					if (idx === -1) { return; }
+					let nextIdx = -1;
+					if (e.key === 'ArrowRight') {
+						nextIdx = (idx + 1) % enabledTabs.length;
+					} else if (e.key === 'ArrowLeft') {
+						nextIdx = (idx - 1 + enabledTabs.length) % enabledTabs.length;
+					} else if (e.key === 'Home') {
+						nextIdx = 0;
+					} else if (e.key === 'End') {
+						nextIdx = enabledTabs.length - 1;
+					}
+					if (nextIdx !== -1 && enabledTabs[nextIdx]) {
+						e.preventDefault();
+						selectedPeriod = enabledTabs[nextIdx].dataset.period;
+						const times = Object.keys(slotsByDate[selectedDate] || {}).filter(function (t) { return getPeriod(t) === selectedPeriod; });
+						render({
+							focusSelector: '[data-period="' + selectedPeriod + '"]',
+							announce: 'Showing ' + times.length + ' ' + selectedPeriod + (times.length === 1 ? ' time.' : ' times.'),
+						});
+					}
 				});
 			});
 
-			root.querySelectorAll('[data-pick-time]').forEach(function (btn) {
+			contentEl.querySelectorAll('[data-pick-time]').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const t = btn.dataset.pickTime;
 					const meta = slotsByDate[selectedDate] && slotsByDate[selectedDate][t];
@@ -698,23 +837,40 @@
 							providerId: meta.providerId,
 							locationId: meta.locationId,
 						});
-						render();
+						const maxedOut = !canAddMorePackSlots();
+						render({
+							focusSelector: maxedOut ? '[data-submit-booking="main"]' : '[data-pick-time="' + t + '"]',
+							announce: 'Added slot #' + pickedSlots.length + ': ' + formatDateHeading(selectedDate) + ' at ' + formatTime12(t) + '.' +
+								(maxedOut ? ' Maximum sessions scheduled. Continue to payment is ready.' : ''),
+						});
 					} else {
 						selectedTime = t;
-						render();
+						render({
+							focusSelector: '[data-pick-time="' + t + '"]',
+							announce: 'Selected ' + formatDateHeading(selectedDate) + ' at ' + formatTime12(t) + '. Continue to payment is now enabled.',
+						});
 					}
 				});
 			});
 
-			root.querySelectorAll('[data-remove-pack-slot]').forEach(function (btn) {
+			contentEl.querySelectorAll('[data-remove-pack-slot]').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const idx = parseInt(btn.dataset.removePackSlot, 10);
+					const removed = pickedSlots[idx];
 					pickedSlots.splice(idx, 1);
-					render();
+					const nextSelector = pickedSlots.length > 0
+						? '[data-remove-pack-slot="' + Math.min(idx, pickedSlots.length - 1) + '"]'
+						: '[data-pick-date]';
+					render({
+						focusSelector: nextSelector,
+						announce: removed
+							? ('Removed ' + formatDateHeading(removed.date) + ' at ' + formatTime12(removed.time) + '.')
+							: 'Slot removed.',
+					});
 				});
 			});
 
-			const packSel = root.querySelector('[data-pack-service-select]');
+			const packSel = contentEl.querySelector('[data-pack-service-select]');
 			if (packSel) {
 				packSel.addEventListener('change', function () {
 					activePackServiceId = parseInt(packSel.value, 10);
@@ -722,15 +878,18 @@
 				});
 			}
 
-			const toggleExtrasBar = root.querySelector('[data-toggle-extras-bar]');
+			const toggleExtrasBar = contentEl.querySelector('[data-toggle-extras-bar]');
 			if (toggleExtrasBar) {
 				toggleExtrasBar.addEventListener('click', function () {
 					extrasExpanded = !extrasExpanded;
-					render();
+					render({
+						focusSelector: '[data-toggle-extras-bar]',
+						announce: extrasExpanded ? 'Add-ons and guests options expanded.' : 'Add-ons and guests options collapsed.',
+					});
 				});
 			}
 
-			root.querySelectorAll('[data-toggle-extra]').forEach(function (chk) {
+			contentEl.querySelectorAll('[data-toggle-extra]').forEach(function (chk) {
 				chk.addEventListener('change', function () {
 					const eid = parseInt(chk.dataset.toggleExtra, 10);
 					extras[eid] = chk.checked ? 1 : 0;
@@ -739,7 +898,7 @@
 				});
 			});
 
-			root.querySelectorAll('[data-persons-delta]').forEach(function (btn) {
+			contentEl.querySelectorAll('[data-persons-delta]').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const delta = parseInt(btn.dataset.personsDelta, 10);
 					persons = Math.max(entity.minCapacity || 1, Math.min(entity.maxCapacity || 1, persons + delta));
@@ -748,11 +907,11 @@
 				});
 			});
 
-			root.querySelectorAll('[data-submit-booking]').forEach(function (submitBtn) {
+			contentEl.querySelectorAll('[data-submit-booking]').forEach(function (submitBtn) {
 				submitBtn.addEventListener('click', function () { submitBooking(false); });
 			});
 
-			root.querySelectorAll('[data-skip-pack-schedule]').forEach(function (skipBtn) {
+			contentEl.querySelectorAll('[data-skip-pack-schedule]').forEach(function (skipBtn) {
 				skipBtn.addEventListener('click', function () { submitBooking(true); });
 			});
 		}
@@ -762,7 +921,7 @@
 			if (window.awbfConfig.sessionsPageUrl) {
 				window.location.href = window.awbfConfig.sessionsPageUrl;
 			} else {
-				root.innerHTML = '<div class="awbf-error">No session selected. Please choose a session first.</div>';
+				contentEl.innerHTML = '<div class="awbf-error" role="alert">No session selected. Please choose a session first.</div>';
 			}
 			return;
 		}
@@ -788,7 +947,7 @@
 				}
 
 				if (!catalog) {
-					root.innerHTML = '<div class="awbf-error">Unable to load booking data.</div>';
+					contentEl.innerHTML = '<div class="awbf-error" role="alert">Unable to load booking data.</div>';
 					return;
 				}
 
@@ -832,7 +991,7 @@
 				fetchMonthSlots(viewYear, viewMonth, 3);
 			})
 			.catch(function () {
-				root.innerHTML = '<div class="awbf-error">Unable to load times right now. Please refresh.</div>';
+				contentEl.innerHTML = '<div class="awbf-error" role="alert">Unable to load times right now. Please refresh.</div>';
 			});
 	}
 

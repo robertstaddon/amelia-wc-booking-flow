@@ -35,6 +35,45 @@
 	display: none !important;
 }
 
+/* Visually hidden helper for screen-reader live regions */
+.awbf-sr-only {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	padding: 0 !important;
+	margin: -1px !important;
+	overflow: hidden !important;
+	clip: rect(0, 0, 0, 0) !important;
+	white-space: nowrap !important;
+	border: 0 !important;
+}
+
+/* High-contrast keyboard focus rings across all interactive booking controls */
+.awbf-app button:focus-visible,
+.awbf-app a:focus-visible,
+.awbf-app select:focus-visible,
+.awbf-app input[type="checkbox"]:focus-visible,
+.awbf-steps a:focus-visible {
+	outline: 3px solid var(--awbf-accent) !important;
+	outline-offset: 2px !important;
+}
+
+.awbf-app .awbf-btn--primary:focus-visible,
+.awbf-app .awbf-calendar__day.is-selected:focus-visible,
+.awbf-app .awbf-slot-btn.is-selected:focus-visible,
+.awbf-app .awbf-period-tab.is-active:focus-visible {
+	outline: 3px solid #1f1b18 !important;
+	outline-offset: 2px !important;
+	box-shadow: 0 0 0 2px #ffffff !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.awbf-app *,
+	.awbf-steps * {
+		transition: none !important;
+	}
+}
+
 .awbf-heading {
 	font-family: var(--awbf-font-heading);
 	font-size: clamp(1.75rem, 3vw, 2.5rem);
@@ -155,7 +194,7 @@
 }
 
 .awbf-steps__item--done .awbf-steps__label {
-	color: #8a8278;
+	color: var(--awbf-text-muted);
 	font-weight: 400;
 }
 
@@ -174,12 +213,12 @@
 .awbf-steps__item--upcoming .awbf-steps__badge {
 	background: transparent;
 	border: 1px solid #cbc4b9;
-	color: #8a8278;
+	color: var(--awbf-text-muted);
 	font-weight: 600;
 }
 
 .awbf-steps__item--upcoming .awbf-steps__label {
-	color: #8a8278;
+	color: var(--awbf-text-muted);
 	font-weight: 400;
 }
 
@@ -577,6 +616,7 @@
 	padding: 0;
 }
 
+.awbf-app h2.awbf-summary-card__title,
 .awbf-app h3.awbf-summary-card__title,
 .awbf-summary-card__title {
 	font-family: var(--awbf-font-heading);
@@ -800,6 +840,17 @@
 
 .awbf-service-row.is-selected {
 	border-color: var(--awbf-accent);
+	box-shadow: 0 0 0 1px var(--awbf-accent);
+	background: #fdfaf7;
+}
+
+.awbf-selected-badge {
+	display: inline-block;
+	margin-left: 0.5rem;
+	font-size: 0.74rem;
+	font-weight: 700;
+	color: var(--awbf-accent);
+	vertical-align: middle;
 }
 
 .awbf-service-row__btn {
@@ -929,6 +980,8 @@
 
 .awbf-pack-card.is-selected {
 	border-color: var(--awbf-accent);
+	box-shadow: 0 0 0 1px var(--awbf-accent);
+	background: #fdfaf7;
 }
 
 .awbf-pack-badge {

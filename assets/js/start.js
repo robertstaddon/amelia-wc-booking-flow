@@ -172,6 +172,12 @@
 			}
 			loadSummary(t.type, t.id);
 			showScreen('identify');
+			window.setTimeout(function () {
+				const fn = identifyForm ? identifyForm.querySelector('input[name="first_name"]') : null;
+				if (fn && fn.offsetParent !== null) {
+					fn.focus();
+				}
+			}, 120);
 		});
 
 		// Fetch uncached live session state (handles logged-in customer redirect & Staff banner).
@@ -276,6 +282,7 @@
 							staffSwitchLabel.textContent = 'Switch to ' + (d.guest_name || 'guest') + ' & continue';
 						}
 						showScreen('staffSwitch');
+						if (staffSwitchBtn) { staffSwitchBtn.focus(); }
 						return;
 					}
 
@@ -348,6 +355,18 @@
 			box.addEventListener('keydown', function (e) {
 				if (e.key === 'Backspace' && !box.value && idx > 0) {
 					otpBoxes[idx - 1].focus();
+				} else if (e.key === 'ArrowLeft' && idx > 0) {
+					e.preventDefault();
+					otpBoxes[idx - 1].focus();
+				} else if (e.key === 'ArrowRight' && idx < otpBoxes.length - 1) {
+					e.preventDefault();
+					otpBoxes[idx + 1].focus();
+				} else if (e.key === 'Home') {
+					e.preventDefault();
+					otpBoxes[0].focus();
+				} else if (e.key === 'End') {
+					e.preventDefault();
+					otpBoxes[otpBoxes.length - 1].focus();
 				}
 			});
 
@@ -371,6 +390,8 @@
 			const code = getOtpCode();
 			if (code.length !== 6) {
 				showError(otpErr, 'Please enter all 6 digits from your email.');
+				const firstEmpty = otpBoxes.find(function (b) { return !(b.value || '').trim(); }) || otpBoxes[0];
+				if (firstEmpty) { firstEmpty.focus(); }
 				return;
 			}
 			otpSubmitBtn.disabled = true;
@@ -451,6 +472,7 @@
 			const pwd = pi ? pi.value : '';
 			if (!pwd) {
 				showError(pwdErr, 'Please enter your password.');
+				if (pi) { pi.focus(); }
 				return;
 			}
 			pwdSubmitBtn.disabled = true;

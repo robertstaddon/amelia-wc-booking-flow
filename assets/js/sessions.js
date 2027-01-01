@@ -30,6 +30,72 @@
 		const noticeCode = urlParams.get('awbf_notice') || '';
 		const preselectId = parseInt(urlParams.get('awbf_selected') || '0', 10);
 
+		// Persistent content wrapper + live announcer so DOM re-renders never break screen-reader announcements or lose focus.
+		root.innerHTML = '<div data-awbf-content><div class="awbf-loading">Loading available sessions…</div></div>' +
+			'<div class="awbf-sr-only" role="status" aria-live="polite" aria-atomic="true" data-awbf-live></div>';
+		const contentEl = root.querySelector('[data-awbf-content]');
+		const liveEl = root.querySelector('[data-awbf-live]');
+
+		function announce(msg) {
+			if (!liveEl || !msg) {
+				return;
+			}
+			liveEl.textContent = '';
+			window.setTimeout(function () {
+				liveEl.textContent = msg;
+			}, 20);
+		}
+
+		function getFocusSelector(el) {
+			if (!el || !contentEl.contains(el)) {
+				return '';
+			}
+			if (el.hasAttribute('data-toggle-cat')) {
+				return '[data-toggle-cat="' + el.dataset.toggleCat + '"]';
+			}
+			if (el.hasAttribute('data-select-service')) {
+				const cls = el.classList.contains('awbf-intro-card') ? '.awbf-intro-card' : '.awbf-service-row__btn';
+				return cls + '[data-select-service="' + el.dataset.selectService + '"]';
+			}
+			if (el.hasAttribute('data-select-package')) {
+				return '[data-select-package="' + el.dataset.selectPackage + '"]';
+			}
+			if (el.hasAttribute('data-toggle-packs')) {
+				return '[data-toggle-packs="' + el.dataset.togglePacks + '"]';
+			}
+			if (el.hasAttribute('data-toggle-extra')) {
+				return '[data-toggle-extra="' + el.dataset.toggleExtra + '"]';
+			}
+			if (el.hasAttribute('data-persons-delta')) {
+				return '[data-persons-delta="' + el.dataset.personsDelta + '"]';
+			}
+			if (el.hasAttribute('data-awbf-continue')) {
+				return '[data-awbf-continue="' + (el.dataset.awbfContinue || 'main') + '"]';
+			}
+			return '';
+		}
+
+		function restoreFocus(selector) {
+			if (!selector) {
+				return;
+			}
+			let target = contentEl.querySelector(selector);
+			if (target && target.disabled) {
+				if (selector.indexOf('data-persons-delta="-1"') !== -1) {
+					target = contentEl.querySelector('[data-persons-delta="1"]');
+				} else if (selector.indexOf('data-persons-delta="1"') !== -1) {
+					target = contentEl.querySelector('[data-persons-delta="-1"]');
+				}
+			}
+			if (target && !target.disabled && typeof target.focus === 'function') {
+				try {
+					target.focus({ preventScroll: true });
+				} catch (e) {
+					target.focus();
+				}
+			}
+		}
+
 		let catalog = null;
 		let visitor = null;
 		let openCatId = 0;
@@ -182,7 +248,8 @@
 				});
 		}
 
-		function render() {
+		function render(opts) {
+			const focusSel = (opts && opts.focusSelector) || getFocusSelector(document.activeElement);
 			const sym = catalog.currencySymbol || '$';
 			const headingText = visitor && visitor.firstName
 				? headingBase + ', ' + visitor.firstName + '.'
@@ -220,7 +287,7 @@
 				html += '<div class="awbf-intro-grid awbf-intro-grid--count-' + Math.min(intros.length, 6) + '">';
 				intros.forEach(function (svc) {
 					const isSel = selection && selection.kind === 'service' && Number(selection.id) === Number(svc.id);
-					html += '<button type="button" class="awbf-intro-card' + (isSel ? ' is-selected' : '') + '" data-select-service="' + svc.id + '">';
+					html += '<button type="button" class="awbf-intro-card' + (isSel ? ' is-selected' : '') + '" data-select-service="' + svc.id + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">';
 					if (svc.image) {
 						html += '<img class="awbf-intro-card__img" src="' + esc(svc.image) + '" alt="" />';
 					}
@@ -250,14 +317,15 @@
 			(catalog.categories || []).forEach(function (cat) {
 				const isOpen = Number(openCatId) === Number(cat.id);
 				const optCount = (cat.services || []).length;
+				const panelId = 'awbf-cat-panel-' + cat.id;
 				html += '<div class="awbf-category">';
-				html += '<button type="button" class="awbf-category__trigger" aria-expanded="' + (isOpen ? 'true' : 'false') + '" data-toggle-cat="' + cat.id + '">';
+				html += '<button type="button" class="awbf-category__trigger" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="' + panelId + '" data-toggle-cat="' + cat.id + '">';
 				html += '<span>' + esc(cat.name) + '</span>';
-				html += '<span class="awbf-category__meta">' + optCount + ' ' + (optCount === 1 ? 'option' : 'options') + ' <span>' + (isOpen ? '▴' : '▾') + '</span></span>';
+				html += '<span class="awbf-category__meta">' + optCount + ' ' + (optCount === 1 ? 'option' : 'options') + ' <span aria-hidden="true">' + (isOpen ? '▴' : '▾') + '</span></span>';
 				html += '</button>';
 
 				if (isOpen) {
-					html += '<div class="awbf-category__panel">';
+					html += '<div class="awbf-category__panel" id="' + panelId + '">';
 					html += '<div class="awbf-service-list">';
 
 					(cat.services || []).forEach(function (svc) {
@@ -267,8 +335,9 @@
 						else if (svc.durationLabel) { subBits.push(svc.durationLabel); }
 
 						html += '<div class="awbf-service-row' + (isSel ? ' is-selected' : '') + '">';
-						html += '<button type="button" class="awbf-service-row__btn" data-select-service="' + svc.id + '">';
-						html += '<div><div class="awbf-service-row__name">' + esc(svc.name) + '</div>';
+						html += '<button type="button" class="awbf-service-row__btn" data-select-service="' + svc.id + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">';
+						html += '<div><div class="awbf-service-row__name">' + esc(svc.name) +
+							(isSel ? '<span class="awbf-selected-badge">✓ Selected</span>' : '') + '</div>';
 						if (subBits.length) {
 							html += '<div class="awbf-service-row__sub">' + esc(subBits.join(' · ')) + '</div>';
 						}
@@ -284,9 +353,9 @@
 								html += '<div class="awbf-extra-item">';
 								html += '<span><strong>Guests</strong> (up to ' + svc.maxCapacity + ')</span>';
 								html += '<div class="awbf-stepper">' +
-									'<button type="button" class="awbf-stepper__btn" data-persons-delta="-1" ' + (curP <= (svc.minCapacity || 1) ? 'disabled' : '') + '>−</button>' +
-									'<span>' + curP + '</span>' +
-									'<button type="button" class="awbf-stepper__btn" data-persons-delta="1" ' + (curP >= svc.maxCapacity ? 'disabled' : '') + '>+</button>' +
+									'<button type="button" class="awbf-stepper__btn" data-persons-delta="-1" aria-label="Decrease guests" ' + (curP <= (svc.minCapacity || 1) ? 'disabled' : '') + '>−</button>' +
+									'<span aria-live="polite">' + curP + '</span>' +
+									'<button type="button" class="awbf-stepper__btn" data-persons-delta="1" aria-label="Increase guests" ' + (curP >= svc.maxCapacity ? 'disabled' : '') + '>+</button>' +
 									'</div></div>';
 							}
 							if (svc.extras && svc.extras.length > 0) {
@@ -317,7 +386,7 @@
 						});
 						html += '<p class="awbf-packs-teaser">Coming often? Save with ' +
 							(teaserPacks.length ? 'a ' + esc(teaserPacks.join(' or an ')) : 'session packs') + '. ' +
-							'<button type="button" class="awbf-text-link" data-toggle-packs="' + cat.id + '">' +
+							'<button type="button" class="awbf-text-link" data-toggle-packs="' + cat.id + '" aria-expanded="' + (packsOpen ? 'true' : 'false') + '">' +
 							(packsOpen ? 'Hide packs' : 'See packs') + '</button></p>';
 
 						if (packsOpen) {
@@ -338,14 +407,14 @@
 				? 'Continue to payment'
 				: 'Pick a time';
 			html += '<div class="awbf-time-actions">';
-			html += '<button type="button" class="awbf-btn awbf-btn--primary" data-awbf-continue' + (!mainEnt ? ' disabled' : '') + '>' +
+			html += '<button type="button" class="awbf-btn awbf-btn--primary" data-awbf-continue="main"' + (!mainEnt ? ' disabled' : '') + '>' +
 				esc(mainCtaLabel) + ' <span aria-hidden="true">&rarr;</span></button>';
 			html += '</div>';
 
 			html += '</div>'; // .awbf-main
 
 			// Sticky Right-Hand "Your Session" Sidebar
-			html += '<aside class="awbf-sidebar">';
+			html += '<aside class="awbf-sidebar" aria-label="Selected session summary">';
 			html += renderSummaryCard(sym, quote, author);
 			html += '</aside>';
 
@@ -361,12 +430,16 @@
 				html += '<div class="awbf-mobile-bar">';
 				html += '<div><div class="awbf-service-row__name">' + esc(ent.name) + '</div>' +
 					'<div class="awbf-service-row__sub">' + esc(money(total, sym)) + '</div></div>';
-				html += '<button type="button" class="awbf-btn awbf-btn--primary" data-awbf-continue>' + esc(ctaLabel) + ' &rarr;</button>';
+				html += '<button type="button" class="awbf-btn awbf-btn--primary" data-awbf-continue="mobile">' + esc(ctaLabel) + ' <span aria-hidden="true">&rarr;</span></button>';
 				html += '</div>';
 			}
 
-			root.innerHTML = html;
+			contentEl.innerHTML = html;
 			bindEvents();
+			restoreFocus(focusSel);
+			if (opts && opts.announce) {
+				announce(opts.announce);
+			}
 		}
 
 		function renderPacksDrawer(cat, sym) {
@@ -392,8 +465,9 @@
 					const saveBadge = pkg.savingsPercent > 0
 						? '<span class="awbf-pack-badge">Save ' + pkg.savingsPercent + '%</span>'
 						: '';
-					out += '<button type="button" class="awbf-pack-card' + (isSel ? ' is-selected' : '') + '" data-select-package="' + pkg.id + '">';
-					out += '<div><div class="awbf-service-row__name">' + esc(pkg.name) + saveBadge + '</div>' +
+					out += '<button type="button" class="awbf-pack-card' + (isSel ? ' is-selected' : '') + '" data-select-package="' + pkg.id + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">';
+					out += '<div><div class="awbf-service-row__name">' + esc(pkg.name) + saveBadge +
+						(isSel ? '<span class="awbf-selected-badge">✓ Selected</span>' : '') + '</div>' +
 						'<div class="awbf-service-row__sub">' + pkg.totalSessions + ' sessions · ' + esc(money(pkg.perSessionPrice, sym)) + ' each</div></div>';
 					out += '<div class="awbf-service-row__price">' + esc(money(pkg.price, sym)) + '</div>';
 					out += '</button>';
@@ -425,7 +499,7 @@
 			}
 			html += '<div class="awbf-summary-card__body">';
 			html += '<p class="awbf-eyebrow">YOUR SESSION</p>';
-			html += '<h3 class="awbf-summary-card__title">' + esc(ent.name) + '</h3>';
+			html += '<h2 class="awbf-summary-card__title">' + esc(ent.name) + '</h2>';
 			if (ent.shortDesc || ent.durationLabel) {
 				html += '<p class="awbf-summary-card__desc">' + esc(ent.shortDesc || ent.durationLabel) + '</p>';
 			}
@@ -457,7 +531,7 @@
 				esc(money(total, sym)) + '</span>';
 			html += '</div>';
 
-			html += '<button type="button" class="awbf-btn awbf-btn--primary awbf-btn--full" data-awbf-continue>' +
+			html += '<button type="button" class="awbf-btn awbf-btn--primary awbf-btn--full" data-awbf-continue="sidebar">' +
 				esc(ctaLabel) + ' <span aria-hidden="true">&rarr;</span></button>';
 
 			if (quote) {
@@ -473,71 +547,97 @@
 		}
 
 		function bindEvents() {
-			root.querySelectorAll('[data-toggle-cat]').forEach(function (btn) {
+			const sym = (catalog && catalog.currencySymbol) || '$';
+
+			contentEl.querySelectorAll('[data-toggle-cat]').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const cid = parseInt(btn.dataset.toggleCat, 10);
-					openCatId = openCatId === cid ? 0 : cid;
+					const opening = openCatId !== cid;
+					openCatId = opening ? cid : 0;
 					if (openCatId !== openPacksCatId) {
 						openPacksCatId = 0;
 					}
-					render();
+					const catObj = (catalog.categories || []).find(function (c) { return Number(c.id) === cid; });
+					const msg = catObj
+						? (opening ? ('Expanded ' + catObj.name + ', ' + (catObj.services || []).length + ' options.') : ('Collapsed ' + catObj.name + '.'))
+						: '';
+					render({ focusSelector: '[data-toggle-cat="' + cid + '"]', announce: msg });
 				});
 			});
 
-			root.querySelectorAll('[data-select-service]').forEach(function (btn) {
+			contentEl.querySelectorAll('[data-select-service]').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const sid = parseInt(btn.dataset.selectService, 10);
+					const cls = btn.classList.contains('awbf-intro-card') ? '.awbf-intro-card' : '.awbf-service-row__btn';
+					const svc = (catalog.introOffers || []).find(function (s) { return Number(s.id) === sid; }) ||
+						(catalog.allServices && catalog.allServices[sid]);
 					if (!selection || selection.kind !== 'service' || Number(selection.id) !== sid) {
-						const svc = catalog.allServices[sid];
 						selection = {
 							kind: 'service',
 							id: sid,
 							extras: {},
 							persons: svc ? (svc.minCapacity || 1) : 1,
 						};
-						render();
+						const msg = svc
+							? ('Selected ' + svc.name + ', ' + money(calcSelectionTotal(), sym) + '.')
+							: 'Session selected.';
+						render({ focusSelector: cls + '[data-select-service="' + sid + '"]', announce: msg });
 					}
 				});
 			});
 
-			root.querySelectorAll('[data-select-package]').forEach(function (btn) {
+			contentEl.querySelectorAll('[data-select-package]').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const pid = parseInt(btn.dataset.selectPackage, 10);
 					selection = { kind: 'package', id: pid };
-					render();
+					const pkg = catalog.allPackages && catalog.allPackages[pid];
+					const msg = pkg
+						? ('Selected ' + pkg.name + ', ' + money(pkg.price, sym) + '.')
+						: 'Session pack selected.';
+					render({ focusSelector: '[data-select-package="' + pid + '"]', announce: msg });
 				});
 			});
 
-			root.querySelectorAll('[data-toggle-packs]').forEach(function (btn) {
+			contentEl.querySelectorAll('[data-toggle-packs]').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const cid = parseInt(btn.dataset.togglePacks, 10);
-					openPacksCatId = openPacksCatId === cid ? 0 : cid;
-					render();
+					const opening = openPacksCatId !== cid;
+					openPacksCatId = opening ? cid : 0;
+					render({
+						focusSelector: '[data-toggle-packs="' + cid + '"]',
+						announce: opening ? 'Session packs shown.' : 'Session packs hidden.',
+					});
 				});
 			});
 
-			root.querySelectorAll('[data-toggle-extra]').forEach(function (chk) {
+			contentEl.querySelectorAll('[data-toggle-extra]').forEach(function (chk) {
 				chk.addEventListener('change', function () {
 					const eid = parseInt(chk.dataset.toggleExtra, 10);
 					if (!selection || selection.kind !== 'service') { return; }
 					selection.extras = selection.extras || {};
 					selection.extras[eid] = chk.checked ? 1 : 0;
-					render();
+					render({
+						focusSelector: '[data-toggle-extra="' + eid + '"]',
+						announce: 'Total updated to ' + money(calcSelectionTotal(), sym) + '.',
+					});
 				});
 			});
 
-			root.querySelectorAll('[data-persons-delta]').forEach(function (btn) {
+			contentEl.querySelectorAll('[data-persons-delta]').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const delta = parseInt(btn.dataset.personsDelta, 10);
 					const ent = getSelectedEntity();
 					if (!ent || !selection) { return; }
 					const next = (selection.persons || 1) + delta;
 					selection.persons = Math.max(ent.minCapacity || 1, Math.min(ent.maxCapacity || 1, next));
-					render();
+					render({
+						focusSelector: '[data-persons-delta="' + delta + '"]',
+						announce: selection.persons + (selection.persons === 1 ? ' guest' : ' guests') + ', total ' + money(calcSelectionTotal(), sym) + '.',
+					});
 				});
 			});
 
-			root.querySelectorAll('[data-awbf-continue]').forEach(function (btn) {
+			contentEl.querySelectorAll('[data-awbf-continue]').forEach(function (btn) {
 				btn.addEventListener('click', handleContinue);
 			});
 		}
@@ -559,7 +659,7 @@
 				}
 
 				if (!catalog) {
-					root.innerHTML = '<div class="awbf-error">Unable to load booking catalog. Please refresh the page.</div>';
+					contentEl.innerHTML = '<div class="awbf-error" role="alert">Unable to load booking catalog. Please refresh the page.</div>';
 					return;
 				}
 
@@ -585,7 +685,7 @@
 				render();
 			})
 			.catch(function () {
-				root.innerHTML = '<div class="awbf-error">Unable to load sessions right now. Please refresh and try again.</div>';
+				contentEl.innerHTML = '<div class="awbf-error" role="alert">Unable to load sessions right now. Please refresh and try again.</div>';
 			});
 	}
 

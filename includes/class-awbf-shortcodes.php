@@ -191,6 +191,8 @@ final class AWBF_Shortcodes {
 			? html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' )
 			: '$';
 
+		$uid = wp_unique_id( 'awbf-' );
+
 		ob_start();
 		?>
 		<div class="awbf-app awbf-start<?php echo $has_start_intros ? ' awbf-start--with-intros' : ''; ?>"
@@ -214,12 +216,12 @@ final class AWBF_Shortcodes {
 
 				<form class="awbf-form" data-awbf-identify-form novalidate>
 					<div class="awbf-field">
-						<label class="awbf-label" for="awbf-first-name-<?php echo esc_attr( wp_unique_id() ); ?>"><?php esc_html_e( 'First name', 'amelia-wc-booking-flow' ); ?></label>
-						<input class="awbf-input" type="text" name="first_name" autocomplete="given-name" placeholder="<?php esc_attr_e( 'First name', 'amelia-wc-booking-flow' ); ?>" required />
+						<label class="awbf-label" for="<?php echo esc_attr( $uid . '-first-name' ); ?>"><?php esc_html_e( 'First name', 'amelia-wc-booking-flow' ); ?></label>
+						<input id="<?php echo esc_attr( $uid . '-first-name' ); ?>" class="awbf-input" type="text" name="first_name" autocomplete="given-name" placeholder="<?php esc_attr_e( 'First name', 'amelia-wc-booking-flow' ); ?>" required />
 					</div>
 					<div class="awbf-field">
-						<label class="awbf-label"><?php esc_html_e( 'Email', 'amelia-wc-booking-flow' ); ?></label>
-						<input class="awbf-input" type="email" name="email" autocomplete="email" placeholder="<?php esc_attr_e( 'you@email.com', 'amelia-wc-booking-flow' ); ?>" required />
+						<label class="awbf-label" for="<?php echo esc_attr( $uid . '-email' ); ?>"><?php esc_html_e( 'Email', 'amelia-wc-booking-flow' ); ?></label>
+						<input id="<?php echo esc_attr( $uid . '-email' ); ?>" class="awbf-input" type="email" name="email" autocomplete="email" placeholder="<?php esc_attr_e( 'you@email.com', 'amelia-wc-booking-flow' ); ?>" required />
 					</div>
 
 					<div class="awbf-error" data-awbf-error hidden role="alert"></div>
@@ -240,7 +242,7 @@ final class AWBF_Shortcodes {
 				<p class="awbf-subheading" data-awbf-otp-subtitle></p>
 
 				<form class="awbf-form" data-awbf-otp-form novalidate>
-					<div class="awbf-otp-boxes" data-awbf-otp-boxes aria-label="<?php esc_attr_e( '6-digit verification code', 'amelia-wc-booking-flow' ); ?>">
+					<div class="awbf-otp-boxes" role="group" data-awbf-otp-boxes aria-label="<?php esc_attr_e( '6-digit verification code', 'amelia-wc-booking-flow' ); ?>">
 						<?php for ( $i = 0; $i < 6; $i++ ) : ?>
 							<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="awbf-otp-box" data-awbf-otp-digit="<?php echo esc_attr( (string) $i ); ?>" autocomplete="<?php echo 0 === $i ? 'one-time-code' : 'off'; ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Digit %d', 'amelia-wc-booking-flow' ), $i + 1 ) ); ?>" />
 						<?php endfor; ?>
@@ -269,8 +271,8 @@ final class AWBF_Shortcodes {
 
 				<form class="awbf-form" data-awbf-password-form novalidate>
 					<div class="awbf-field">
-						<label class="awbf-label"><?php esc_html_e( 'Password', 'amelia-wc-booking-flow' ); ?></label>
-						<input class="awbf-input" type="password" name="password" autocomplete="current-password" required />
+						<label class="awbf-label" for="<?php echo esc_attr( $uid . '-password' ); ?>"><?php esc_html_e( 'Password', 'amelia-wc-booking-flow' ); ?></label>
+						<input id="<?php echo esc_attr( $uid . '-password' ); ?>" class="awbf-input" type="password" name="password" autocomplete="current-password" required />
 					</div>
 
 					<div class="awbf-error" data-awbf-pwd-error hidden role="alert"></div>

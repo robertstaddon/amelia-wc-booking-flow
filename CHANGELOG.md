@@ -2,6 +2,16 @@
 
 All notable changes to **Amelia WooCommerce Booking Flow** are documented in this file.
 
+## 1.0.22 — 2027-01-01
+
+### Improved
+- **Keyboard & Screen-Reader Accessibility (WCAG 2.1 AA):**
+  - Preserved keyboard focus across all dynamic re-renders on `/choose-session/` and `/pick-a-time/` (categories, intro offers, services, packs, add-ons, guest steppers, calendar navigation/days, period tabs, time slots, and package slot removal) with logical fallback focus when controls become disabled or hidden.
+  - Added high-contrast `:focus-visible` rings across all interactive booking flow controls and step links (including double-ring focus indicators on dark-filled primary/selected buttons) plus `prefers-reduced-motion` support.
+  - Added clear `✓ Selected` indicators, warm tint, and `aria-pressed="true|false"` on intro cards, service rows, pack cards, calendar days, and time slots.
+  - Fixed `<label for="...">` / `id` pairings on Step 1 First Name, Email, and Password fields and Step 3 multi-service package selector; added `role="group"` + Left/Right/Home/End keyboard navigation on 6-digit OTP inputs and auto-focus on Offer Popup open and validation errors.
+  - Added WAI-ARIA Tabs (`ArrowLeft`/`ArrowRight`/`Home`/`End`, `aria-controls`, `role="tabpanel"`) on Morning/Afternoon/Evening period tabs, full date `aria-label`s on calendar days, descriptive `aria-label`s on guest steppers and package Remove buttons, `aria-expanded` on pack/add-on toggles, proper `<h2>` heading hierarchy on Pick a Time, WCAG AA contrast on `.awbf-steps` inactive labels, and persistent `aria-live="polite"` status announcements.
+
 ## 1.0.21 — 2026-12-31
 
 ### Fixed
