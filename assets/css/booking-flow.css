@@ -1096,24 +1096,29 @@
 	cursor: not-allowed;
 }
 
+.awbf-app ul.awbf-pack-slots-list,
 .awbf-pack-slots-list {
-	list-style: none;
-	margin: 0 0 1rem;
-	padding: 0;
+	list-style: none !important;
+	list-style-type: none !important;
+	margin: 0 0 1rem !important;
+	padding: 0 !important;
 	display: flex;
 	flex-direction: column;
 	gap: 0.45rem;
 }
 
+.awbf-app ul.awbf-pack-slots-list > li.awbf-pack-slot-item,
 .awbf-pack-slot-item {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	gap: 0.5rem;
+	margin: 0;
 	padding: 0.5rem 0.65rem;
 	background: var(--awbf-bg-soft);
 	border-radius: 4px;
 	font-size: 0.84rem;
+	line-height: 1.35;
 }
 
 .awbf-pack-service-picker {

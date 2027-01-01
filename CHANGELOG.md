@@ -2,6 +2,11 @@
 
 All notable changes to **Amelia WooCommerce Booking Flow** are documented in this file.
 
+## 1.0.21 — 2026-12-31
+
+### Fixed
+- Reset theme list indentation and bottom padding on `.awbf-pack-slots-list` inside the Pick a Time summary sidebar (e.g., Divi's `.entry-content ul { padding: 0 0 23px 1em; }`) so scheduled package session rows align flush with **Your Session** and the session title.
+
 ## 1.0.20 — 2026-12-31
 
 ### Fixed
